@@ -1,0 +1,27 @@
+# Canonical variable grouping used across ANOVA/PCA/MFA/within-style MFA.
+# Update this file after final preprocessing inspection.
+
+groups:
+  chemical_prefix_patterns:
+    - "^acet"
+    - "^CS2$"
+    - "^DES$"
+    - "^DMS$"
+    - "^ethyl"
+    - "^iso"
+    - "^pH$"
+    - "^glycerol$"
+    - "acid"
+    - "protein"
+    - "kcal"
+    - "^CO2"
+    - "^SO2"
+  sensory_prefix_patterns:
+    - "^A_"
+    - "^F_"
+    - "^M_"
+    - "^T_"
+
+notes:
+  - "Both MFA and within-style MFA must use the same sample and variable sets."
+  - "Do not modify baseline scaling reference generated from global MFA run."

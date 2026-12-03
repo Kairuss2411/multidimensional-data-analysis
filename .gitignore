@@ -1,0 +1,27 @@
+# R / renv
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+renv/library/
+renv/staging/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Logs and temporary outputs
+logs/*.log
+logs/*.txt
+results/**/tmp/
+
+# Keep folder structure but ignore generated outputs (uncomment if needed)
+# results/**/tables/*.csv
+# results/**/figures/*.png
+# results/**/figures/*.pdf

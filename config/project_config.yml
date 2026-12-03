@@ -1,0 +1,36 @@
+project:
+  name: "belgian-beer-mfa"
+  seed: 20261203
+  timezone: "UTC"
+
+paths:
+  data_raw: "data/raw"
+  data_interim: "data/interim"
+  data_processed: "data/processed"
+  data_metadata: "data/metadata"
+  results: "results"
+  logs: "logs"
+
+input:
+  workbook: "Supplemental Files and Figure source files.xlsx"
+  sheets:
+    chemical: "Calibrated chemical dataset"
+    sensory: "Supplementary File S4"
+  id_columns:
+    - "beer_id"
+    - "beer"
+  style_column: "tasting_category_fine"
+
+analysis:
+  sample_filters:
+    min_samples_per_style: 3
+  random_seed: 20261203
+  permutation:
+    n_perm: 999
+  p_adjust_method: "holm"
+
+output:
+  table_format: "csv"
+  figure_format:
+    - "png"
+    - "pdf"

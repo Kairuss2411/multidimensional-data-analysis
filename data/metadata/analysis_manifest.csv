@@ -1,0 +1,8 @@
+artifact,file
+master_dataset,master_dataset.csv
+chemical_block,chemical_block.csv
+sensory_block,sensory_block.csv
+style_metadata,style_metadata.csv
+master_dataset_imputed,master_dataset_imputed.csv
+master_dataset_scaled,master_dataset_scaled.csv
+baseline_scaling_reference,baseline_scaling_reference.csv

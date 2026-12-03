@@ -1,0 +1,4 @@
+variable,source_block,include_in_analysis,notes
+beer_id,identifier,1,Join key
+beer,identifier,1,Product code/name
+tasting_category_fine,style,1,Supplementary qualitative variable
