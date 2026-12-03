@@ -1,0 +1,6 @@
+source("scripts/00_setup/01_init_project.R")
+source("scripts/01_preprocessing_eda/run_preprocessing_eda.R")
+source("scripts/02_anova_pca/run_anova_pca.R")
+source("scripts/03_mfa/run_mfa.R")
+source("scripts/04_within_style_mfa/run_within_style_mfa.R")
+source("scripts/05_permutation_sensitivity/run_permutation_sensitivity.R")
