@@ -64,8 +64,15 @@ run_mfa_main <- function(config_path = "config/project_config.yml") {
   }
 
   # RV coefficient between chemical and sensory blocks
-  rv_value <- FactoMineR::coeffRV(X[, intersect(keep_cols_chem, names(X))], X[, intersect(keep_cols_sens, names(X))])
-  rv_tbl <- data.frame(rv_global = as.numeric(rv_value))
+  rv_stats <- compute_rv_stats(X[, intersect(keep_cols_chem, names(X))], X[, intersect(keep_cols_sens, names(X))])
+  rv_tbl <- data.frame(
+    rv_global = rv_stats$rv,
+    rv_std = rv_stats$rv_std,
+    rv_null_mean = rv_stats$rv_null_mean,
+    rv_null_variance = rv_stats$rv_null_variance,
+    rv_null_skewness = rv_stats$rv_null_skewness,
+    p_value_asymptotic = rv_stats$p_value_asymptotic
+  )
   readr::write_csv(rv_tbl, "results/mfa/tables/mfa_rv_global.csv")
 
   p <- factoextra::fviz_mfa_var(mfa, "group")
@@ -121,7 +128,10 @@ run_mfa_main <- function(config_path = "config/project_config.yml") {
   q1_lines <- c(
     "# Q1 Summary (MFA)",
     "",
-    sprintf("RV global between chemical and sensory blocks: %.4f", as.numeric(rv_value)),
+    sprintf("RV global between chemical and sensory blocks: %.4f", rv_stats$rv),
+    sprintf("Standardized RV (RVstd): %.4f", rv_stats$rv_std),
+    sprintf("Expected RV under independence: %.4f", rv_stats$rv_null_mean),
+    sprintf("Asymptotic p-value (FactoMineR::coeffRV): %.3g", rv_stats$p_value_asymptotic),
     sprintf("Dim1 explained variance (%%): %.2f", eig[1, 2]),
     sprintf("Dim2 explained variance (%%): %.2f", eig[2, 2]),
     sprintf("HCPC status: %s", hcpc_note),

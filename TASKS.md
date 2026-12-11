@@ -60,21 +60,38 @@ Outputs:
 
 ### Member 4 — Within-style MFA + robustness
 
-- [x] Residualize variables by style
-- [x] Run within-style MFA on same variable set
-- [x] Permutation test for RV significance
-- [x] Sensitivity scenarios (complete case, imputation)
+- [x] 5.1 Explain why Q2 uses within-style MFA and restricted permutations
+- [x] 5.2 Subtract style means and quantify remaining variation using the original Q1 standard deviations
+- [x] 5.3 Fit one MFA on all residuals and compare the two blocks' paired partial scores by axis
+- [x] 5.4 Compare global and within-style RV using the same Q1 beers, variables, imputation and scale
+- [x] 5.5 Run the within-style permutation test and document its exchangeability assumption
+- [x] 5.6 Compare Q1 imputation, style-mean imputation, complete cases and complete cases above the minimum style size
+- [x] 5.7 Discuss session effects, uneven style sizes and the limits of RV interpretation
+- [x] 5.8 Answer Q2 in the Vietnamese report and link its tables and figures
 
 Outputs:
 
+- `results/within_style_mfa/tables/within_style_variable_groups.csv`
+- `results/within_style_mfa/tables/within_style_block_inertia.csv`
 - `results/within_style_mfa/tables/within_style_mfa_eigenvalues.csv`
+- `results/within_style_mfa/tables/within_style_mfa_group_contribution.csv`
+- `results/within_style_mfa/tables/within_style_mfa_variable_contribution.csv`
+- `results/within_style_mfa/tables/within_style_mfa_partial_individuals.csv`
+- `results/within_style_mfa/tables/within_style_mfa_axis_agreement.csv`
 - `results/within_style_mfa/tables/rv_global_vs_within_style.csv`
 - `results/within_style_mfa/tables/permutation_test_summary.csv`
 - `results/within_style_mfa/tables/sensitivity_rv_scenarios.csv`
 - `results/within_style_mfa/tables/q2_summary.md`
+- `results/within_style_mfa/figures/ws01_rv_global_vs_within` … `ws08_axis_agreement` (PNG + PDF)
 
 ## Validation
 
 - Last pipeline execution: success (`EXIT_CODE=0`)
-- Last data-contract test execution: success (`EXIT_CODE=0`)
-- Note: MFA ellipse warnings appear for styles with too few points; analysis outputs are still generated.
+- Last data-contract test execution: success (`EXIT_CODE=0`), including Q1-scale RV and residual inertia, permutation p-value and ties, and partial-score agreement.
+- Note: MFA ellipse warnings appear for styles with too few points in the global MFA figure; analysis outputs are still generated.
+
+## Open items
+
+- [ ] Q1 RV (`results/mfa/tables/mfa_rv_global.csv`) is computed on unscaled values (0.268); on the Q1 MFA scale used by Q2 it is 0.354. Decide which value Q1 reports.
+- [ ] Module 05 (`src/permutation_sensitivity/`) still draws its own older-style histogram/sensitivity plots from the Q2 tables.
+- [ ] `config/variable_groups.yml` regex patterns are no longer used by any module (groups come from the processed block files).

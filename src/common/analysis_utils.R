@@ -46,6 +46,25 @@ zscale_with_reference <- function(df, ref_tbl) {
   out
 }
 
+# FactoMineR::coeffRV() returns a named list (rv, rvstd, mean, variance,
+# skewness, p.value). Extract the named fields explicitly: flattening the list
+# with as.numeric() mixes the RV with its null-distribution moments.
+compute_rv_stats <- function(X, Y) {
+  res <- FactoMineR::coeffRV(as.matrix(X), as.matrix(Y))
+  data.frame(
+    rv = as.numeric(res$rv),
+    rv_std = as.numeric(res$rvstd),
+    rv_null_mean = as.numeric(res$mean),
+    rv_null_variance = as.numeric(res$variance),
+    rv_null_skewness = as.numeric(res$skewness),
+    p_value_asymptotic = as.numeric(res$p.value)
+  )
+}
+
+rv_value <- function(X, Y) {
+  as.numeric(FactoMineR::coeffRV(as.matrix(X), as.matrix(Y))$rv)
+}
+
 build_descriptive_table <- function(df, block_name) {
   num_cols <- names(df)[sapply(df, is.numeric)]
   dplyr::bind_rows(lapply(num_cols, function(v) {
