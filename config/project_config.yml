@@ -28,6 +28,65 @@ analysis:
   permutation:
     n_perm: 999
   p_adjust_method: "holm"
+  anova:
+    # Pre-specified indicators (proposal 5.3: ethanol, pH, bitter taste, body).
+    # `bitternes` is the sensory bitter-taste score (source spelling); the
+    # chemical `bitterness` column is an instrumental measure, not used here.
+    # Labels are Vietnamese: they appear in the figures and the report.
+    variables:
+      ethanol..v.v.: "Ethanol (% v/v, hóa học)"
+      pH: "pH (hóa học)"
+      bitternes: "Vị đắng (cảm quan)"
+      body: "Body (cảm quan)"
+    # Styles with fewer beers are excluded from the main tests (too few to
+    # estimate a style variance); the all-style run is a sensitivity check.
+    min_style_size: 5
+    alpha: 0.05
+    # Welch ANOVA is the pre-specified primary test (unequal style sizes make
+    # the classic F sensitive to any variance heterogeneity; Delacre et al.
+    # 2019). Classic ANOVA and Kruskal-Wallis are reported alongside. Levene
+    # and the SD ratio are descriptive only.
+    primary_test: "welch"
+    # Simulations of the max/min style SD ratio under equal variances, used to
+    # show how large the ratio gets by chance with these style sizes.
+    n_sd_ratio_sim: 5000
+  # Member 2 figures (ANOVA, PCA) are labelled in Vietnamese. showtext draws
+  # text as outlines so PNG and PDF keep the diacritics on any machine; the
+  # first installed family in this list is used.
+  figures:
+    font_candidates:
+      - "Arial"
+      - "Helvetica"
+      - "DejaVu Sans"
+      - "Liberation Sans"
+      - "Noto Sans"
+  pca:
+    # Components kept in FactoMineR output tables.
+    ncp: 10
+    # Components described in tables/figures (loadings, style eta2, cross-block).
+    n_dims_report: 5
+    # Components interpreted in the report (PC1-PC3 in each block). Parallel
+    # analysis is reported separately as the number of components above the
+    # permutation reference; it is not the number interpreted.
+    n_dims_interpret: 3
+    # Horn's parallel analysis: column-wise permutations of the observed data.
+    n_parallel: 500
+    parallel_quantile: 0.95
+    # Variables labelled per axis in figures and top-variable tables.
+    top_n_variables: 10
+    # An individual is flagged as influential when its contribution to an axis
+    # exceeds this percentage (uniform share is 100 / n = 0.4% for 250 beers).
+    influential_contrib_pct: 5
+    # Axes compared between the baseline PCA and the sensitivity re-fits
+    # (influential beers as supplementary individuals; log1p chemical data).
+    sensitivity_dims: 3
+    # Log sensitivity: log1p only for non-negative variables with skewness
+    # above this value; pH is already a log-scale quantity.
+    log_min_skewness: 1
+    log_exclude:
+      - "pH"
+    # Variable pairs at or above this |r| are listed as near-redundant.
+    redundancy_abs_r: 0.9
 
 output:
   table_format: "csv"
