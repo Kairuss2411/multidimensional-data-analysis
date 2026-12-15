@@ -6,75 +6,83 @@ suppressPackageStartupMessages({
 
 source("src/common/config_utils.R")
 source("src/common/path_utils.R")
+source("src/common/seed_utils.R")
+source("src/common/analysis_utils.R")
+source("src/anova_pca/anova_helpers.R")
+source("src/anova_pca/plot_pca.R")
+source("src/anova_pca/plot_anova.R")
+source("src/anova_pca/write_anova_summary.R")
 
 run_anova_welch <- function(config_path = "config/project_config.yml") {
   cfg <- read_project_config(config_path)
-  df <- readr::read_csv(file.path(cfg$paths$data_processed, "master_dataset_imputed.csv"), show_col_types = FALSE)
-  style_col <- cfg$input$style_column
+  cfg_a <- cfg$analysis$anova
+  setup_vi_font(cfg$analysis$figures$font_candidates)
+  set_reproducible_seed(cfg$analysis$random_seed)
+  labels <- unlist(cfg_a$variables)
+  vars <- names(labels)
+  method <- cfg$analysis$p_adjust_method
 
-  target_candidates <- c("ethanol..v.v.", "pH", "bitterness", "body")
-  target_candidates <- target_candidates[target_candidates %in% names(df)]
+  tbl_dir <- "results/anova_welch/tables"
+  ensure_dir(tbl_dir)
+  ensure_dir("results/anova_welch/figures")
+  write_tbl <- function(x, name) readr::write_csv(x, file.path(tbl_dir, paste0(name, ".csv")))
 
-  ensure_dir("results/anova_welch/tables")
+  d_all <- load_anova_data(cfg)
+  d <- filter_min_style(d_all, cfg_a$min_style_size)
+  excluded <- as.data.frame(table(style = d_all$style), stringsAsFactors = FALSE) %>%
+    filter(Freq < cfg_a$min_style_size) %>%
+    rename(n_beers = Freq)
 
-  assumptions <- lapply(target_candidates, function(v) {
-    sub <- df[, c(style_col, v)]
-    sub <- sub[complete.cases(sub), ]
-    names(sub) <- c("style", "value")
-
-    # Shapiro by style (n>=3)
-    shapiro_tbl <- sub %>%
-      group_by(style) %>%
-      summarise(
-        n = n(),
-        shapiro_p = ifelse(n >= 3, stats::shapiro.test(value)$p.value, NA_real_),
-        .groups = "drop"
-      ) %>%
-      mutate(variable = v)
-
-    # Levene homogeneity test
-    lev_p <- tryCatch({
-      as.numeric(car::leveneTest(value ~ style, data = sub)[1, "Pr(>F)"])
-    }, error = function(e) NA_real_)
-
-    list(shapiro = shapiro_tbl, levene = data.frame(variable = v, levene_p = lev_p))
-  })
-
-  shapiro_out <- bind_rows(lapply(assumptions, `[[`, "shapiro"))
-  levene_out <- bind_rows(lapply(assumptions, `[[`, "levene"))
-  readr::write_csv(shapiro_out, "results/anova_welch/tables/assumption_shapiro_by_style.csv")
-  readr::write_csv(levene_out, "results/anova_welch/tables/assumption_levene.csv")
-
-  results <- lapply(target_candidates, function(v) {
-    sub <- df[, c(style_col, v)]
-    sub <- sub[complete.cases(sub), ]
-    names(sub) <- c("style", "value")
-
-    fit_anova <- stats::aov(value ~ style, data = sub)
-    p_anova <- summary(fit_anova)[[1]]["style", "Pr(>F)"]
-
-    ss_between <- summary(fit_anova)[[1]]["style", "Sum Sq"]
-    ss_total <- sum(summary(fit_anova)[[1]][, "Sum Sq"])
-    eta2 <- as.numeric(ss_between / ss_total)
-    cohen_f <- sqrt(eta2 / (1 - eta2))
-
-    fit_welch <- stats::oneway.test(value ~ style, data = sub, var.equal = FALSE)
-
-    data.frame(
-      variable = v,
-      p_anova = as.numeric(p_anova),
-      p_welch = as.numeric(fit_welch$p.value),
-      eta2_anova = eta2,
-      cohen_f_anova = cohen_f
-    )
-  })
-
-  out <- dplyr::bind_rows(results)
-  if (nrow(out) > 0) {
-    out$p_anova_holm <- p.adjust(out$p_anova, method = cfg$analysis$p_adjust_method)
-    out$p_welch_holm <- p.adjust(out$p_welch, method = cfg$analysis$p_adjust_method)
+  run_tests <- function(data) {
+    add_holm(dplyr::bind_rows(lapply(vars, function(v) test_one_variable(data, v, cfg_a$alpha, cfg_a$primary_test))), method)
   }
+  tests <- run_tests(d)
+  tests$effect_size_label <- as.character(effect_label(ifelse(tests$primary_test == "welch", tests$omega2_welch, tests$omega2_anova)))
+  ratio_null <- sd_ratio_null(as.integer(table(d$style)), cfg_a$n_sd_ratio_sim)
+  tests$sd_ratio_null_p_exceed <- vapply(tests$sd_ratio, function(x) mean(ratio_null >= x), numeric(1))
 
-  readr::write_csv(out, "results/anova_welch/tables/anova_welch_summary.csv")
-  invisible(out)
+  sens <- run_tests(d_all)
+  sens_cmp <- data.frame(
+    variable = tests$variable,
+    scenario_main_n_styles = tests$n_styles,
+    scenario_all_n_styles = sens$n_styles,
+    main_n_beers = tests$n_beers,
+    all_n_beers = sens$n_beers,
+    main_p_primary_holm = tests$p_primary_holm,
+    all_p_welch_holm = sens$p_welch_holm,
+    all_p_anova_holm = sens$p_anova_holm,
+    main_omega2_welch = tests$omega2_welch,
+    all_omega2_welch = sens$omega2_welch,
+    main_eta2 = tests$eta2_anova,
+    all_eta2 = sens$eta2_anova,
+    all_levene_p = sens$levene_p,
+    all_sd_ratio = sens$sd_ratio
+  )
+
+  shapiro_style <- shapiro_by_style(d, vars)
+  levene_tbl <- tests %>% select(variable, levene_f, levene_p, sd_min, sd_min_style, sd_max, sd_max_style, sd_ratio,
+                                 sd_ratio_null_p_exceed, levene_significant, primary_test)
+  normality_tbl <- tests %>% select(variable, n_beers, shapiro_resid_w, shapiro_resid_p, resid_skewness, resid_excess_kurtosis) %>%
+    left_join(shapiro_style %>% group_by(variable) %>%
+                summarise(n_styles_tested = sum(!is.na(shapiro_p)), n_styles_shapiro_p_below_alpha = sum(shapiro_p < cfg_a$alpha, na.rm = TRUE),
+                          .groups = "drop"), by = "variable")
+  desc <- style_descriptives(d, vars)
+  resid <- residual_table(d, vars)
+
+  write_tbl(tests, "anova_welch_summary")
+  write_tbl(levene_tbl, "assumption_levene")
+  write_tbl(normality_tbl, "assumption_residual_normality")
+  write_tbl(shapiro_style, "assumption_shapiro_by_style")
+  write_tbl(desc, "anova_style_descriptives")
+  write_tbl(excluded, "anova_excluded_styles")
+  write_tbl(sens_cmp, "anova_sensitivity_all_styles")
+
+  save_anova_fig("anova_style_distributions", plot_anova_styles(d, desc, labels, cfg_a$min_style_size), 15, 8)
+  save_anova_fig("anova_residual_qq", plot_anova_qq(resid, tests, labels), 14, 4.8)
+  save_anova_fig("anova_effect_sizes", plot_anova_effects(tests, labels), 14, 4.5)
+
+  write_anova_summary(file.path(tbl_dir, "anova_summary.md"), tests, sens_cmp, normality_tbl, excluded, desc, labels, cfg_a, method,
+                      list(p_ratio_gt2 = mean(ratio_null > 2), median_ratio = stats::median(ratio_null),
+                           style_sizes = as.integer(table(d$style))))
+  invisible(tests)
 }
