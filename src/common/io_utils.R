@@ -3,7 +3,7 @@ suppressPackageStartupMessages({
 })
 
 read_sheet <- function(workbook_path, sheet_name) {
-  readxl::read_excel(workbook_path, sheet = sheet_name)
+  readxl::read_excel(workbook_path, sheet = sheet_name, na = c("", "NA"))
 }
 
 write_csv_safe <- function(df, out_path) {

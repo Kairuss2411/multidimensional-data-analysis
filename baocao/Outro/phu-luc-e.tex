@@ -1,0 +1,48 @@
+\section*{Phụ lục E. Tái lập và đối chiếu đầu ra}\addcontentsline{toc}{section}{Phụ lục E. Tái lập và đối chiếu đầu ra}
+
+\subsection*{E.1 Đối chiếu kết quả với tệp nguồn trong kho mã}
+
+\begingroup\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.08}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Nội dung & \color{white}\bfseries Tệp hoặc thư mục nguồn & \color{white}\bfseries Vai trò \\
+\endfirsthead
+\rowcolor{ReportBlue} \color{white}\bfseries Nội dung & \color{white}\bfseries Tệp hoặc thư mục nguồn & \color{white}\bfseries Vai trò \\
+\endhead
+Dữ liệu gốc và QC & \nolinkurl{data/processed/} và \nolinkurl{data/metadata/} & Ghép 1--1 theo \texttt{beer\_id}, bảo toàn đủ 120 biến hoạt động, đếm đúng 69 ô thiếu và ghi nhận 3 giá trị âm hiệu chuẩn (\nolinkurl{chemical_negative_values.csv}). \\
+EDA và thống kê mô tả & \nolinkurl{results/preprocessing_eda/} & Thống kê 120 biến (gồm Min/Max, loại bỏ ID), biểu đồ phân bố, boxplot và ma trận tương quan theo trung bình $|r|$. \\
+Welch, ANOVA & \nolinkurl{results/anova_welch/} & Kiểm định Welch/ANOVA/KW, Holm, $\eta^2$, $\omega^2$, $\omega^2_{\text{Welch}}$ (CI Steiger; bootstrap phân tầng chỉ để chẩn đoán độ chệch), Student-$t$ CI biểu đồ nhóm. \\
+PCA từng khối & \nolinkurl{results/pca/} & Phổ trị riêng, phân tích song song, cặp biến dư thừa, độ nhạy ngoại lai / $\log(1+x)$ trước khi điền và tương quan chéo khối. \\
+MFA toàn cục (Q1) & \nolinkurl{results/mfa/} & RV chuẩn hóa (0,3540) và $\mathrm{RV}_2$ (0,3521), đóng góp khối/biến, trục/cá thể riêng phần, độ nhạy Q1 (\nolinkurl{q1_sensitivity.csv}, ghép trục Tucker \nolinkurl{q1_sensitivity_axis_congruence.csv}) và độ ổn định HCPC (\nolinkurl{hcpc_cluster_summary.csv}, \nolinkurl{hcpc_stability.csv}). \\
+Within-style MFA (Q2) & \nolinkurl{results/within_style_mfa/} & So sánh RV/$\mathrm{RV}_2$, quán tính phần dư ($R^2_{\text{adj}}$), đóng góp 6 mẫu PC1 (\nolinkurl{within_style_chem_pc1_influential_contrib.csv}), hoán vị 999 lượt, RV từng chủng loại lớn (\nolinkurl{within_style_rv_by_style.csv}), ghép trục Tucker (\nolinkurl{within_style_sensitivity_axis_congruence.csv}) và 10 kịch bản độ nhạy. \\
+Tổng hợp độ nhạy & \nolinkurl{results/permutation_sensitivity/} & Tổng hợp bảng và biểu đồ phân phối hoán vị cùng toàn bộ kịch bản độ nhạy. \\
+\end{longtable}
+\par\endgroup
+
+Từ thư mục gốc của kho mã, tái lập toàn bộ bảng kết quả, đồng bộ tự động cả 18 hình vẽ vào \nolinkurl{baocao/Images/} và chạy kiểm định hợp đồng dữ liệu bằng hai lệnh sau:
+
+\begin{quote}
+\texttt{Rscript run\_all.R}\\
+\texttt{Rscript tests/test\_data\_contracts.R}
+\end{quote}
+
+Phiên bản các gói R được khóa đồng bộ trong \texttt{renv.lock} (xác minh bằng \texttt{renv::status()}). Hạt giống ngẫu nhiên \texttt{20261203} và toàn bộ ngưỡng phân tích được quản lý tập trung tại \texttt{config/project\_config.yml}. Lưu ý về phạm vi tự động hóa: \texttt{Rscript run\_all.R} tái lập toàn bộ bảng CSV, tóm tắt Markdown và đồng bộ tự động 18 hình vẽ vào \nolinkurl{baocao/Images/}; bảng Phụ lục A được sinh từ CSV bằng \nolinkurl{scripts/99_pipeline/generate_appendix_a.R}, còn các bảng LaTeX và số liệu trong thân bài được đối chiếu trực tiếp với CSV đầu ra trước khi biên dịch \nolinkurl{baocao/main.tex} ra PDF.
+
+\subsection*{E.2 Đối chiếu cấu trúc báo cáo cuối kỳ}
+
+\begingroup\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.08}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.58\linewidth}@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Tiêu chí báo cáo cuối kỳ & \color{white}\bfseries Vị trí tương ứng trong báo cáo \\
+\endfirsthead
+\rowcolor{ReportBlue} \color{white}\bfseries Tiêu chí báo cáo cuối kỳ & \color{white}\bfseries Vị trí tương ứng trong báo cáo \\
+\endhead
+Thông tin nhóm, tóm tắt và mục lục & Trang bìa, Tóm tắt nghiên cứu và Mục lục. \\
+Câu hỏi nghiên cứu (Q1, Q2, bổ trợ) & Mục 1.2 (Bảng~\ref{tab:intro-questions}). \\
+Nguồn mở, kiểm định MD5, QC và dị thường & Chương 3 (Bảng~\ref{tab:data-provenance} đến Bảng~\ref{tab:style-counts}) và Phụ lục A. \\
+Cơ sở phương pháp và thiết kế kiểm định & Chương 2 (Bảng~\ref{tab:method-arch}) và Chương 4 (Bảng~\ref{tab:method-q1-q2}). \\
+Kết quả EDA và Welch/ANOVA + hiệu ứng & Chương 5 (Bảng~\ref{tab:desc-core} đến Bảng~\ref{tab:anova-effect}, Hình~\ref{fig:hist-ethanol} đến Hình~\ref{fig:anova-effects}). \\
+Kết quả PCA, MFA toàn cục và độ nhạy Q1 & Chương 6 (Bảng~\ref{tab:pca-leading} đến Bảng~\ref{tab:mfa-sensitivity}) và Phụ lục B, C. \\
+Kết quả Within-style MFA, hoán vị và độ nhạy Q2 & Chương 7 (Bảng~\ref{tab:within-rv} đến Bảng~\ref{tab:within-outliers-log}) và Phụ lục D. \\
+Thảo luận, HCPC, giới hạn và kết luận & Chương 8 (Bảng~\ref{tab:hcpc-summary} và Bảng~\ref{tab:hcpc-stability}) và Chương 9. \\
+Tái lập, khai báo AI và tài liệu tham khảo & Mục 9.3, Phụ lục E.1 và danh mục 18 tài liệu tham khảo [1]--[18]. \\
+\end{longtable}
+\par\endgroup

@@ -19,7 +19,7 @@ plot_anova_styles <- function(d, desc, labels, min_n) {
   pts <- dplyr::bind_rows(lapply(vars, function(v) {
     data.frame(variable = v, style = d$style, value = d[[v]])
   })) %>% filter(!is.na(value))
-  desc <- desc %>% mutate(se = sd / sqrt(n))
+  desc <- desc %>% mutate(se = sd / sqrt(n), ci_half = stats::qt(0.975, df = n - 1) * se)
   key <- function(style, variable) paste(style, variable, sep = "___")
   ord <- desc %>% arrange(variable, mean) %>% mutate(k = key(style, variable))
   pts <- pts %>% mutate(k = factor(key(style, variable), levels = ord$k), facet = var_label_factor(variable, labels))
@@ -27,7 +27,7 @@ plot_anova_styles <- function(d, desc, labels, min_n) {
 
   ggplot(pts, aes(x = value, y = k)) +
     geom_point(colour = PCA_COL$point, alpha = 0.45, size = 1.3) +
-    geom_errorbar(data = desc, aes(x = mean, xmin = mean - 1.96 * se, xmax = mean + 1.96 * se),
+    geom_errorbar(data = desc, aes(x = mean, xmin = mean - ci_half, xmax = mean + ci_half),
                   width = 0, orientation = "y", colour = PCA_COL$chemical, linewidth = 0.7) +
     geom_point(data = desc, aes(x = mean), colour = PCA_COL$chemical, size = 2.2) +
     facet_wrap(~facet, scales = "free", nrow = 1) +
@@ -39,7 +39,7 @@ plot_anova_styles <- function(d, desc, labels, min_n) {
     }) +
     labs(
       title = "Bốn chỉ tiêu xác định trước theo kiểu bia",
-      subtitle = "Chấm xám: từng chai. Chấm xanh: trung bình của kiểu bia kèm khoảng tin cậy 95% (trung bình ± 1,96 sai số chuẩn). Trong mỗi ô, kiểu bia được sắp theo trung bình.",
+      subtitle = "Chấm xám: từng chai. Chấm xanh: trung bình của kiểu bia kèm khoảng tin cậy 95% theo phân phối Student t (trung bình ± t(0,975; n−1) × sai số chuẩn). Trong mỗi ô, kiểu bia được sắp theo trung bình.",
       x = NULL, y = NULL,
       caption = sprintf("Số chai của mỗi kiểu ghi trong ngoặc. Chỉ hiển thị các kiểu có ít nhất %d chai (phân tích chính). Vị đắng và body là điểm cảm quan đã chuẩn hóa.", min_n)
     ) +
@@ -93,7 +93,10 @@ plot_anova_effects <- function(tests, labels) {
                        labels = rev(c("η² (ANOVA)", "ω² (ANOVA)", "ω² (Welch)", "ε² (Kruskal–Wallis)")))
     )
   ggplot(d, aes(x = value, y = measure)) +
-    annotate("rect", xmin = 0.14, xmax = Inf, ymin = -Inf, ymax = Inf, fill = "#f4f4f4") +
+    # Cohen's >= 0.14 "large" band applies only to classic variance-explained
+    # ANOVA measures (top two rows: eta^2 and omega^2 ANOVA), not Welch omega^2
+    # or rank-based Kruskal-Wallis epsilon^2.
+    annotate("rect", xmin = 0.14, xmax = Inf, ymin = 2.5, ymax = 4.5, fill = "#f0f0f0") +
     geom_errorbar(aes(xmin = ci_low, xmax = ci_high), width = 0, orientation = "y", colour = PCA_COL$text2,
                   linewidth = 0.6, na.rm = TRUE) +
     geom_point(colour = PCA_COL$sensory, size = 2.8) +
@@ -102,9 +105,9 @@ plot_anova_effects <- function(tests, labels) {
     scale_x_continuous(limits = c(0, 1), breaks = c(0, 0.14, 0.5, 1), labels = vn_axis) +
     labs(
       title = "Kích thước hiệu ứng của kiểu bia trên từng chỉ tiêu",
-      subtitle = "Đoạn thẳng: khoảng tin cậy 95% từ phân phối F không trung tâm (ω² ANOVA: gói effectsize; ω² Welch: cách của Steiger, xấp xỉ). Nền xám: mức 'lớn' (≥ 0,14).",
+      subtitle = "Đoạn thẳng: khoảng tin cậy 95% từ phân phối F không trung tâm (ω² ANOVA: effectsize; ω² Welch: Steiger, xấp xỉ). Nền xám: mức 'lớn' của Cohen (≥ 0,14), chỉ áp dụng cho η² và ω² (ANOVA).",
       x = "Kích thước hiệu ứng", y = NULL,
-      caption = "η² và ω² (ANOVA) là tỉ lệ phương sai do kiểu bia. ω² Welch cho mỗi kiểu trọng số n/s², nên không hẳn là tỉ lệ phương sai. ε² dựa trên hạng (H / (N − 1))."
+      caption = "η² và ω² (ANOVA) là tỉ lệ phương sai do kiểu bia. ω² Welch cho mỗi kiểu trọng số n/s², nên không cùng thang với ngưỡng 0,14. ε² dựa trên hạng (H / (N − 1))."
     ) +
     theme_pca(base_size = 11) +
     theme(panel.grid.major.y = element_blank())

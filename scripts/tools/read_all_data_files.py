@@ -3,7 +3,7 @@ from docx import Document
 from openpyxl import load_workbook
 from pypdf import PdfReader
 
-base = Path(__file__).resolve().parents[2] / "data"
+base = Path(__file__).resolve().parents[2] / "data" / "raw"
 
 for p in sorted(base.iterdir()):
     print("=" * 80)

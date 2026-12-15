@@ -20,6 +20,19 @@ Thumbs.db
 logs/*.log
 logs/*.txt
 results/**/tmp/
+Rplots.pdf
+*.zip
+
+# LaTeX build artifacts
+baocao/*.aux
+baocao/*.log
+baocao/*.out
+baocao/*.toc
+baocao/*.fls
+baocao/*.fdb_latexmk
+baocao/Contents/*.aux
+baocao/Intro/*.aux
+baocao/Outro/*.aux
 
 # Keep folder structure but ignore generated outputs (uncomment if needed)
 # results/**/tables/*.csv

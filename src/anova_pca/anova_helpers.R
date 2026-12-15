@@ -86,7 +86,52 @@ ncp_effect_ci <- function(f, df1, df2, n, level = 0.95) {
   unname(ncp / (ncp + n))
 }
 
-test_one_variable <- function(d, v, alpha, primary_test) {
+# Stratified bootstrap percentile interval for Welch omega^2 (diagnostic only).
+# Resampling with replacement inside small styles (n_i = 5-8) often collapses a
+# within-style variance s_i*^2 toward 0; the Welch weights n_i / s_i*^2 then
+# inflate F_W* and push omega^2* toward 1. The percentile interval is therefore
+# biased upward and does NOT have valid 95% coverage. It is kept as a diagnostic
+# together with the share of draws above the point estimate and the number of
+# degenerate draws (some s_i*^2 = 0), which are reported instead of being
+# silently dropped. Steiger's noncentral-F interval remains the reported CI.
+bootstrap_omega2_welch_ci <- function(y, g, n_boot = 2000L, level = 0.95, point = NA_real_) {
+  g <- factor(g)
+  k <- nlevels(g)
+  N <- length(y)
+  strata <- split(y, g)
+  n_i <- lengths(strata)
+  vals <- replicate(n_boot, {
+    ms <- numeric(k)
+    vs <- numeric(k)
+    for (j in seq_len(k)) {
+      s <- strata[[j]][sample.int(n_i[j], n_i[j], replace = TRUE)]
+      ms[j] <- mean(s)
+      vs[j] <- stats::var(s)
+    }
+    if (any(!is.finite(vs) | vs <= 0)) return(NA_real_)
+    w <- n_i / vs
+    sum_w <- sum(w)
+    m_bar <- sum(w * ms) / sum_w
+    num <- sum(w * (ms - m_bar)^2) / (k - 1)
+    lam <- sum((1 - w / sum_w)^2 / (n_i - 1))
+    denom <- 1 + 2 * (k - 2) * lam / (k^2 - 1)
+    f_w <- num / denom
+    max(0, (k - 1) * (f_w - 1) / ((k - 1) * (f_w - 1) + N))
+  })
+  n_degenerate <- sum(!is.finite(vals))
+  vals <- vals[is.finite(vals)]
+  a <- (1 - level) / 2
+  ci <- unname(stats::quantile(vals, probs = c(a, 1 - a), names = FALSE))
+  c(
+    low = ci[1],
+    high = ci[2],
+    median = stats::median(vals),
+    share_above_point = if (is.finite(point)) mean(vals > point) else NA_real_,
+    n_degenerate = n_degenerate
+  )
+}
+
+test_one_variable <- function(d, v, alpha, primary_test, n_boot_ci = 0L, boot_seed = NULL) {
   y <- d[[v]]
   keep <- !is.na(y)
   y <- y[keep]
@@ -102,6 +147,12 @@ test_one_variable <- function(d, v, alpha, primary_test) {
   levene_p <- as.numeric(lev[1, "Pr(>F)"])
   sd_ratio <- max(sds) / min(sds)
   es <- effect_sizes(fit, welch, y, g)
+  boot_ci <- c(low = NA_real_, high = NA_real_, median = NA_real_,
+               share_above_point = NA_real_, n_degenerate = NA_real_)
+  if (n_boot_ci > 0L) {
+    if (!is.null(boot_seed)) set.seed(as.integer(boot_seed))
+    boot_ci <- bootstrap_omega2_welch_ci(y, g, n_boot = n_boot_ci, point = es[["omega2_welch"]])
+  }
 
   data.frame(
     variable = v,
@@ -137,6 +188,11 @@ test_one_variable <- function(d, v, alpha, primary_test) {
     omega2_welch = es[["omega2_welch"]],
     omega2_welch_ci_low = es[["omega2_welch_ci_low"]],
     omega2_welch_ci_high = es[["omega2_welch_ci_high"]],
+    omega2_welch_boot_ci_low = boot_ci[["low"]],
+    omega2_welch_boot_ci_high = boot_ci[["high"]],
+    omega2_welch_boot_median = boot_ci[["median"]],
+    omega2_welch_boot_share_above_point = boot_ci[["share_above_point"]],
+    omega2_welch_boot_n_degenerate = as.integer(boot_ci[["n_degenerate"]]),
     cohen_f_anova = es[["cohen_f"]],
     epsilon2_kruskal = es[["epsilon2_kw"]]
   )

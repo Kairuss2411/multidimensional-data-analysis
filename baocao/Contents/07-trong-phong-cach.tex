@@ -1,0 +1,187 @@
+\section{Phân tích nội nhóm theo chủng loại (Within-Style MFA)}
+\label{sec:within-style}
+
+\subsection{Tách hiệu ứng trung bình của chủng loại bia}
+
+Hai sản phẩm thuộc hai chủng loại khác nhau có thể khác nhau đồng thời về hóa học và cảm quan. Ví dụ, nồng độ ethanol của một chai Tripel thường cao hơn một chai bia không cồn, và hội đồng nếm cũng chấm cảm nhận độ cồn cao hơn. Q2 đặt câu hỏi hẹp hơn: khi một chai Tripel có hồ sơ hóa học lệch khỏi mức trung bình của các chai Tripel khác, hồ sơ cảm quan của nó có cho thấy độ lệch tương ứng hay không? Within-style MFA đặt mỗi sản phẩm vào hệ quy chiếu của chủng loại trước khi so sánh hai khối.
+
+Sử dụng đúng 250 sản phẩm, 120 biến, giá trị điền thiếu và độ lệch chuẩn $s_{j,\mathrm{Q1}}$ của Q1, ma trận phần dư được tính bằng cách trừ trung bình của từng biến trong chính chủng loại của mẫu đó:
+\[
+w_{ij} = \frac{x_{ij} - \overline{x}_{g(i),j}}{s_{j,\mathrm{Q1}}}.
+\]
+Sau khi trừ trung bình, mỗi biến có trung bình bằng 0 trong từng chủng loại, với sai số số học dưới $10^{-14}$. Vì vậy, tâm của mỗi chủng loại hội tụ tại gốc tọa độ trong bản đồ MFA phần dư (Hình~\ref{fig:within-centering}). Trên thang Q1 trước khi áp trọng số MFA, phần dư vẫn giữ lại 71,77\% tổng bình phương biến động của khối hóa học (12.509 trên 17.430) và 68,40\% của khối cảm quan (8.516 trên 12.450). Phần tổng bình phương chênh lệch giữa 22 chủng loại là 28,23\% (hóa học) và 31,60\% (cảm quan); tuy nhiên, do riêng phép trừ trung bình ngẫu nhiên trên $k=22$ nhóm với $n=250$ mẫu đã lấy mất $(k-1)/(n-1) = 21/249 = 8{,}43\%$ tổng bình phương, tỷ lệ phương sai giữa chủng loại \textbf{hiệu chỉnh bậc tự do ($R^2_{\text{adj}}$)} thực tế là \textbf{21,62\%} ở khối hóa học và \textbf{25,30\%} ở khối cảm quan (\nolinkurl{within_style_block_inertia.csv}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.99\linewidth,height=7.2cm,keepaspectratio]{Images/ws03_style_effect_removed.png}
+\caption{Vị trí các sản phẩm thuộc ba chủng loại lớn nhất trước (A) và sau khi trừ trung bình theo chủng loại (B). Sau khi căn tâm nội nhóm, tâm các chủng loại trùng nhau tại gốc tọa độ.}
+\label{fig:within-centering}
+\end{figure}
+
+\subsection{Mức độ suy giảm của hệ số đồng thuận RV}
+
+Khi cố định cùng tập mẫu, cùng bộ biến và cùng thang chuẩn hóa Q1 để chỉ cô lập tác động của việc loại bỏ chênh lệch trung bình giữa các chủng loại, hệ số RV giảm mạnh từ \textbf{0,3540} xuống còn \textbf{0,1565}, tức giảm 0,1976 điểm trên thang $[0, 1]$; tương ứng, hệ số hiệu chỉnh loại đường chéo $\mathrm{RV}_2$ (Smilde và cộng sự [8]) giảm từ \textbf{0,3521} xuống \textbf{0,1054} (giảm 0,2467 điểm, Bảng~\ref{tab:within-rv}).
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{So sánh hệ số RV và $\mathrm{RV}_2$ toàn cục với phần dư trên cùng thang chuẩn hóa Q1}
+\label{tab:within-rv}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Cấu hình dữ liệu (cùng 120 biến, thang Q1) & \color{white}\bfseries Số mẫu & \color{white}\bfseries RV & \color{white}\bfseries $\mathrm{RV}_2$ \\
+Toàn cục (bao gồm khác biệt giữa chủng loại) & 250 & 0,3540 & 0,3521 \\
+Phần dư nội nhóm (đã trừ trung bình theo chủng loại) & 250 & 0,1565 & 0,1054 \\
+Chênh lệch (phần dư trừ toàn cục) & 250 & $-0{,}1976$ & $-0{,}2467$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Sau khi trừ trung bình theo chủng loại, RV giảm 0,1976 điểm (và $\mathrm{RV}_2$ giảm 0,2467 điểm) trong khi phần dư vẫn giữ khoảng 70\% biến động của mỗi khối. Cả hai giá trị RV ở Q1 (\texttt{mfa\_rv\_global.csv}) và Q2 (\texttt{rv\_global\_vs\_within\_style.csv}) đều được tính thống nhất trên cùng thang chuẩn hóa Q1. Kết quả cho thấy phần biến động giữa các chủng loại tuy chỉ chiếm khoảng 21,6--25,3\% phương sai hiệu chỉnh bậc tự do (28,2--31,6\% tổng bình phương thô) nhưng mang cấu trúc đồng biến hóa học -- cảm quan rất mạnh. Vì RV cổ điển là một tỷ số phi tuyến không có mức nền bằng 0, hiệu số được đọc như mức thay đổi trên cùng thang đo kết hợp cùng $\mathrm{RV}_2$, chứ không diễn giải tỷ số hai RV như "phần trăm đồng thuận còn lại".
+
+\subsection{Mức tương ứng trên các chiều MFA phần dư và ảnh hưởng ngoại lai}
+
+Hai chiều đầu của MFA phần dư giải thích tổng cộng 16,65\% quán tính, so với 21,27\% ở MFA toàn cục. Bảng~\ref{tab:within-axes} trình bày đóng góp từng khối và tương quan điểm chiếu riêng phần giữa hai khối trên năm trục đầu của MFA phần dư.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Tỷ lệ phương sai, đóng góp khối và tương quan điểm chiếu của năm trục đầu MFA phần dư}
+\label{tab:within-axes}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Trục phần dư & \color{white}\bfseries Phương sai (\%) & \color{white}\bfseries Hóa học (\%) & \color{white}\bfseries Cảm quan (\%) & \color{white}\bfseries Pearson $r$ \\
+1 & 8,91 & 47,41 & 52,59 & 0,22 \\
+2 & 7,74 & 49,78 & 50,22 & 0,07 \\
+3 & 6,78 & 9,29 & 90,71 & 0,44 \\
+4 & 5,73 & 17,94 & 82,06 & 0,35 \\
+5 & 4,51 & 17,74 & 82,26 & 0,39 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mức đóng góp và tương quan điểm chiếu trả lời hai câu hỏi khác nhau về từng trục (Hình~\ref{fig:within-agreement}):
+\begin{itemize}
+  \item \textbf{Trục 1 và Trục 2 phần dư} nhận đóng góp gần ngang nhau từ hai khối (47,41\%/52,59\% và 49,78\%/50,22\%), nhưng tương quan điểm chiếu tuyến tính giữa hai khối chỉ đạt $r=0{,}22$ và $r=0{,}07$. Phân tích đóng góp cá thể tách bạch hai con số quan trọng: (i) đúng \textbf{6 mẫu hóa học cực đoan của PC1} (\texttt{\#177, \#9, \#5, \#130, \#34, \#181}, \nolinkurl{within_style_chem_pc1_influential_contrib.csv}) chiếm \textbf{42,59\% quán tính Trục 1} và \textbf{40,33\% quán tính Trục 2} phần dư (riêng Fruitbeer \texttt{\#177} chiếm 14,91\% Trục 1 và 17,34\% Trục 2); và (ii) xét riêng Top-6 cá thể đóng góp lớn nhất trên từng trục (\nolinkurl{within_style_influential_individuals.csv}), tỷ trọng lần lượt là \textbf{44,70\%} ở Trục 1 (trùng 5/6 mẫu PC1; hạng 6 là Lambic \texttt{5410228141587} với 4,51\%, tọa độ $-3{,}60$, còn Tripel \texttt{\#34} xếp hạng 9 với 2,40\%) và \textbf{44,53\%} ở Trục 2 (trùng 4/6 mẫu PC1; hạng 5--6 là Tripel \texttt{5425033240028} và Lambic \texttt{5410228141587}, còn Christmas \texttt{\#181} chỉ đạt 0,78\% và Brut \texttt{\#130} đạt 0,39\%). Khi loại 6 mẫu hóa học cực đoan PC1 ở Mục~\ref{sec:within-sensitivity}, cấu trúc hai trục phần dư đầu xoay và đổi thứ bậc rõ rệt (so khớp Tucker ở Bảng~\ref{tab:within-outliers-log}): trục bị ngoại lai chi phối rút khỏi nhóm dẫn đầu, nhường chỗ cho hai trục mới có tương quan điểm chiếu $r=0{,}45$ và $r=0{,}39$.
+  \item \textbf{Trục 3 phần dư} có tương quan điểm chiếu cao nhất trong mười trục được khảo sát trên toàn mẫu ($r=0{,}44$, Spearman $\rho=0{,}52$), với khối cảm quan đóng góp 90,71\%. Các biến nổi bật phản ánh hương hoa bia cam chanh và nhiệt đới (\texttt{A\_hops\_citrus}, \texttt{A\_hops\_all}, \texttt{F\_hops\_citrus}, \texttt{A\_hops\_tropical}), đối lập với \texttt{diacetyl} và hương mạch nha nền.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.99\linewidth,height=6.8cm,keepaspectratio]{Images/ws08_axis_agreement.png}
+\caption{Tương quan Pearson giữa tọa độ chiếu riêng phần của khối hóa học và khối cảm quan trên mười trục đầu MFA phần dư.}
+\label{fig:within-agreement}
+\end{figure}
+
+\subsection{Kiểm định hoán vị phân tầng trong từng chủng loại}
+\label{sec:within-permutation}
+
+Để đánh giá ý nghĩa thống kê của RV phần dư theo phương pháp ở Mục~\ref{sec:method-permutation}, nghiên cứu đối chiếu cách ghép thực tế với 999 cách ghép ngẫu nhiên hồ sơ cảm quan trong từng chủng loại (Bảng~\ref{tab:within-permutation}).
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Kết quả kiểm định hoán vị phân tầng trong từng chủng loại (999 lượt)}
+\label{tab:within-permutation}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Thống kê kiểm định & \color{white}\bfseries Giá trị \\
+RV quan sát trên phần dư ($\mathrm{RV}$ / $\mathrm{RV}_2$) & 0,1565 / 0,1054 \\
+RV hoán vị trung bình $\pm$ SD (dưới $H_0$) & 0,0830 $\pm$ 0,0077 \\
+Điểm chuẩn hóa hoán vị ($Z$-score) & 9,56 \\
+Phân vị 95\% của phân phối hoán vị & 0,0965 \\
+RV hoán vị lớn nhất quan sát được & 0,1230 \\
+Số lượt hoán vị đạt hoặc vượt RV quan sát & 0 / 999 \\
+Giá trị $p$ một phía & 0,001 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong 999 lượt xáo, RV trung bình là 0,0830 ($\mathrm{SD} = 0{,}0077$) và giá trị lớn nhất đạt 0,1230 (Bảng~\ref{tab:within-permutation} và Hình~\ref{fig:within-null}). RV quan sát 0,1565 cao hơn mức nền tới $Z = 9{,}56$ độ lệch chuẩn và vượt xa toàn bộ phân phối nền ($0/999$ lượt, $p=0{,}001$, mức $p$ nhỏ nhất khả dĩ với 999 lượt hoán vị). Với giả định các hồ sơ cảm quan có thể hoán đổi trong cùng chủng loại dưới $H_0$, kết quả cung cấp bằng chứng thống kê rõ rệt rằng liên hệ hóa học -- cảm quan vẫn tồn tại sau khi loại bỏ chênh lệch trung bình theo chủng loại.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.99\linewidth,height=6.9cm,keepaspectratio]{Images/ws02_permutation_null.png}
+\caption{Phân phối RV từ 999 lượt hoán vị trong từng chủng loại so với giá trị RV quan sát (0,1565).}
+\label{fig:within-null}
+\end{figure}
+
+\paragraph{Phân tích thăm dò RV riêng cho 13 chủng loại lớn ($n \ge 10$)}
+Phép kiểm định chính tính một RV gộp trên toàn bộ 22 chủng loại. Để khảo sát mức độ dị biệt giữa các nhóm bia, nghiên cứu chạy thêm kiểm định hoán vị thăm dò độc lập (999 lượt mỗi nhóm, kèm hiệu chỉnh Holm cho $m=13$ nhóm) trên 13 chủng loại có tối thiểu 10 mẫu (\nolinkurl{within_style_rv_by_style.csv}, Bảng~\ref{tab:within-per-style}).
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.13}
+\caption{Kết quả thăm dò hệ số RV nội nhóm riêng cho 13 chủng loại lớn ($n \ge 10$, 999 lượt hoán vị mỗi nhóm). Ba cột cuối lặp lại kiểm định trên cùng thang Q1 sau khi loại bộ 6 mẫu ngoại lai PC1 xác định trước ($n=244$) với cùng hạt giống theo từng chủng loại; các nhóm không bị loại mẫu giữ nguyên RV và $p$ gốc (chỉ $p_{\text{Holm}}$ dịch chuyển do thứ hạng của Blond và Tripel thay đổi).}
+\label{tab:within-per-style}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrrcrr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Chủng loại & \color{white}\bfseries $n$ & \color{white}\bfseries RV & \color{white}\bfseries $\mathrm{RV}_2$ & \color{white}\bfseries $Z$ & \color{white}\bfseries $p$ & \color{white}\bfseries $p_{\text{Holm}}$ & \color{white}\bfseries Loại & \color{white}\bfseries RV$_{244}$ & \color{white}\bfseries $p_{\text{Holm},244}$ \\
+Stout/Porter & 13 & 0,6011 & 0,3939 & 3,38 & 0,001 & 0,013 & -- & 0,6011 & 0,013 \\
+Kriek & 10 & 0,6770 & 0,5621 & 3,59 & 0,002 & 0,024 & -- & 0,6770 & 0,022 \\
+Blond & 31 & 0,3471 & 0,2188 & 2,43 & 0,006 & 0,066 & \#5 & 0,5285 & 0,013 \\
+Pils/Lager & 11 & 0,7705 & 0,4284 & 2,79 & 0,012 & 0,120 & -- & 0,7705 & 0,108 \\
+Lambic & 11 & 0,6841 & 0,5641 & 2,54 & 0,030 & 0,270 & -- & 0,6841 & 0,240 \\
+Wheat & 12 & 0,6038 & 0,3616 & 1,76 & 0,059 & 0,472 & -- & 0,6038 & 0,413 \\
+Strong ale & 18 & 0,5349 & 0,1491 & 1,53 & 0,070 & 0,490 & -- & 0,5349 & 0,420 \\
+Brown & 12 & 0,6401 & 0,2717 & 1,19 & 0,145 & 0,870 & -- & 0,6401 & 0,725 \\
+Dubbel & 10 & 0,6832 & 0,3323 & 0,85 & 0,214 & 1,000 & -- & 0,6832 & 0,725 \\
+Tripel & 28 & 0,2917 & 0,1075 & 0,36 & 0,252 & 1,000 & \#34 & 0,4544 & 0,090 \\
+Saison & 10 & 0,5576 & 0,3047 & 0,34 & 0,338 & 1,000 & -- & 0,5576 & 0,725 \\
+Amber & 12 & 0,3719 & 0,0795 & $-0{,}60$ & 0,660 & 1,000 & -- & 0,3719 & 0,725 \\
+Hoppy & 17 & 0,1902 & 0,0698 & $-0{,}60$ & 0,718 & 1,000 & \#9 & 0,4495 & 0,725 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:within-per-style} cho thấy bức tranh nội nhóm không đồng đều giữa các chủng loại: 5/13 nhóm có $p < 0{,}05$ ở mức danh nghĩa (trong đó Stout/Porter với $p_{\text{Holm}}=0{,}013$ và Kriek với $p_{\text{Holm}}=0{,}024$ giữ nguyên ý nghĩa sau hiệu chỉnh Holm rất chặt, kế đến là Blond với $n=31, p=0{,}006$, Pils/Lager $p=0{,}012$ và Lambic $p=0{,}030$). Hai chủng loại có cỡ mẫu tương đối lớn là Tripel ($n=28, \mathrm{RV}=0{,}2917, p=0{,}252$) và Hoppy ($n=17, \mathrm{RV}=0{,}1902, p=0{,}718$) chưa ghi nhận bằng chứng đồng thuận trên bản đầy đủ, nhưng đây chính là hai nhóm chứa mẫu ngoại lai PC1 (lần lượt \texttt{\#34} và \texttt{\#9}). Khi loại đúng bộ 6 mẫu PC1 đã xác định từ trước trên cùng thang Q1 (không chọn thêm mẫu nào theo từng nhóm), RV của Tripel tăng lên 0,4544 ($p=0{,}009$, $p_{\text{Holm}}=0{,}090$) và của Hoppy lên 0,4495 ($p=0{,}152$); Blond (chứa \texttt{\#5}) tăng từ 0,3471 lên 0,5285 và đạt ý nghĩa sau hiệu chỉnh Holm ($p_{\text{Holm}}=0{,}013$). Cần lưu ý hai kiểm tra bổ trợ trong \nolinkurl{within_style_rv_by_style.csv}: (i) nếu \textbf{chuẩn hóa lại} độ lệch chuẩn toàn cục trên $n=244$ thay vì giữ thang Q1, riêng Stout/Porter nhạy rõ rệt với thang đo ($\mathrm{RV}$ giảm từ 0,6011 xuống 0,4303, $p=0{,}030$, $p_{\text{Holm}}=0{,}270$), trong khi Blond ($p_{\text{Holm}}=0{,}013$), Kriek ($p_{\text{Holm}}=0{,}048$) và Tripel ($p_{\text{Holm}}=0{,}048$) nổi bật hơn; và (ii) giữ RV làm thống kê chính đã định trước nhưng đối chiếu bổ trợ bằng hoán vị trên $\mathrm{RV}_2$ (trên đủ $n=250$) ghi nhận Blond ($Z=5{,}46$, $p_{\text{Holm}}=0{,}013$), Lambic ($Z=3{,}90$, $p_{\text{Holm}}=0{,}024$) và Stout/Porter ($Z=3{,}53$, $p_{\text{Holm}}=0{,}024$) vượt ngưỡng Holm, còn Kriek ở mức tiệm cận ($p_{\text{Holm}}=0{,}070$). Với cỡ mẫu 10--12 chai, kết quả từng chủng loại vẫn nhạy với từng mẫu riêng lẻ và thang chuẩn hóa, nên bảng này chỉ mang tính thăm dò; dù vậy, bức tranh chung vẫn cho thấy tín hiệu Q2 gộp nổi trội hơn ở các nhóm có phổ biến thiên hóa học nội nhóm rộng.
+
+\subsection{Kiểm tra độ nhạy theo dữ liệu thiếu, cỡ nhóm, ngoại lai, biến đổi và lọc biến}
+\label{sec:within-sensitivity}
+
+Trước hết, bốn kịch bản xử lý 69 ô thiếu ở khối hóa học và lọc cỡ nhóm nhỏ được so sánh trên cùng thang chuẩn hóa Q1 cố định, báo cáo song song RV, $\mathrm{RV}_2$ và $Z$-score hoán vị (Bảng~\ref{tab:within-sensitivity}).
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{So sánh kết quả RV, $\mathrm{RV}_2$ phần dư và kiểm định hoán vị qua bốn kịch bản dữ liệu thiếu và cỡ nhóm (cố định thang Q1)}
+\label{tab:within-sensitivity}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrrr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Kịch bản xử lý dữ liệu & \color{white}\bfseries $n$ & \color{white}\bfseries Nhóm & \color{white}\bfseries RV dư & \color{white}\bfseries $\mathrm{RV}_2$ dư & \color{white}\bfseries RV HV TB & \color{white}\bfseries $Z$ & \color{white}\bfseries $p$ \\
+Điền TB toàn mẫu (Q1, chính) & 250 & 22 & 0,1565 & 0,1054 & 0,0830 & 9,56 & 0,001 \\
+Điền TB theo chủng loại & 250 & 22 & 0,1556 & 0,1047 & 0,0829 & 9,55 & 0,001 \\
+Chỉ giữ mẫu đầy đủ mọi biến & 195 & 21 & 0,1696 & 0,0979 & 0,1014 & 6,45 & 0,001 \\
+Mẫu đầy đủ, nhóm $\ge 3$ mẫu & 192 & 19 & 0,1709 & 0,0991 & 0,1016 & 6,59 & 0,001 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Qua bốn kịch bản trên thang Q1 cố định, RV phần dư nằm trong khoảng 0,1556--0,1709 và luôn vượt toàn bộ 999 lượt hoán vị ($p=0{,}001$). Đáng chú ý, việc báo cáo song song $\mathrm{RV}_2$ và $Z$-score làm rõ bản chất hiện tượng cỡ mẫu ở nhánh mẫu đầy đủ ($n=195$ và $192$): RV cổ điển tăng lên 0,1696--0,1709 chủ yếu do mức nền $H_0$ tăng mạnh từ 0,0830 lên 0,1014--0,1016 khi $n$ giảm, còn $\mathrm{RV}_2$ hiệu chỉnh đường chéo thực tế ổn định ở mức 0,0979--0,0991 và điểm chuẩn hóa $Z$ giảm tương ứng từ 9,56 xuống 6,45--6,59 (nhưng vẫn rất cao).
+
+Tiếp theo, để kiểm tra tính bền vững của kết luận Q2 trước sáu giả định quan trọng -- (1) loại 6 mẫu hóa học cực đoan của PC1, (2) biến đổi $\log(1+x)$ trên dữ liệu gốc trước khi điền thiếu trên thang log, (3) điền trung vị bền vững với biến lệch nặng, (4) loại biến thị hiếu \texttt{overall} cùng biến gần trùng \texttt{barnyard}, (5) loại 6 biến tổng hợp cảm quan \texttt{*\_all}, và (6) loại đồng thời cả tám biến cảm quan này -- nghiên cứu chạy thêm sáu kịch bản chuẩn hóa lại kèm 999 lượt hoán vị phân tầng độc lập và ma trận ghép trục Tucker (\nolinkurl{within_style_sensitivity_axis_congruence.csv}, Bảng~\ref{tab:within-outliers-log}).
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Độ nhạy Q2 trên sáu kịch bản chuẩn hóa lại (loại ngoại lai, $\log(1+x)$, điền trung vị, lọc biến cảm quan; 999 lượt hoán vị). Ở kịch bản loại 6 mẫu PC1, $r_1, r_2$ là tương quan trên hai trục mới sau khi trục gốc bị xoay và đổi thứ bậc.}
+\label{tab:within-outliers-log}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrrrrr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Kịch bản (chuẩn hóa lại) & \color{white}\bfseries $n$ & \color{white}\bfseries RV gốc & \color{white}\bfseries RV dư & \color{white}\bfseries $\mathrm{RV}_2$ dư & \color{white}\bfseries HV TB & \color{white}\bfseries $Z$ & \color{white}\bfseries $p$ & \color{white}\bfseries $r_1$ & \color{white}\bfseries $r_2$ \\
+Loại 6 mẫu cực đoan PC1 & 244 & 0,4190 & 0,2031 & 0,1353 & 0,1059 & 13,12 & 0,001 & 0,45\textsuperscript{*} & 0,39\textsuperscript{*} \\
+$\log(1+x)$ trước điền (59 biến) & 250 & 0,3647 & 0,1517 & 0,0968 & 0,0781 & 10,22 & 0,001 & 0,21 & 0,05 \\
+Điền trung vị khối hóa học & 250 & 0,3543 & 0,1566 & 0,1054 & 0,0836 & 9,57 & 0,001 & 0,22 & 0,07 \\
+Loại \texttt{overall} \& \texttt{barnyard} (48 CQ) & 250 & 0,3566 & 0,1591 & 0,1084 & 0,0834 & 9,57 & 0,001 & 0,23 & 0,06 \\
+Loại 6 biến \texttt{*\_all} (44 CQ) & 250 & 0,3592 & 0,1582 & 0,1035 & 0,0863 & 9,41 & 0,001 & 0,24 & 0,07 \\
+Loại \texttt{*\_all}, \texttt{overall}, \texttt{barnyard} (42 CQ) & 250 & 0,3630 & 0,1616 & 0,1071 & 0,0865 & 9,68 & 0,001 & 0,25 & 0,06 \\
+\bottomrule
+\end{tabularx}
+\par\footnotesize\raggedright \textsuperscript{*} Không trùng trực tiếp với Trục 1--2 gốc: Trục 1 mới chỉ đạt $|\phi|=0{,}697$ so với Trục 1 gốc; Trục 2 gốc biến mất khỏi năm trục đầu ($|\phi|\le 0{,}527$), còn Trục 2 mới khớp Trục 3 gốc ($|\phi|=0{,}836$).
+\end{table}
+
+Cả sáu kịch bản trong Bảng~\ref{tab:within-outliers-log} đều tái khẳng định quy luật giảm mạnh RV sau khi trừ trung bình theo chủng loại (giảm từ $0{,}1974$ đến $0{,}2160$ điểm) đồng thời bảo toàn ý nghĩa thống kê rất cao của kiểm định hoán vị ($Z$ từ $9{,}41$ đến $13{,}12$, $p=0{,}001$). Khi loại 6 sản phẩm cực đoan PC1 ($n=244$), RV phần dư tăng mạnh từ 0,1565 lên 0,2031 ($\mathrm{RV}_2$ từ 0,1054 lên 0,1353, $Z$ tăng vọt lên 13,12). Tuy nhiên, đối chiếu hệ số tương đồng Tucker (\nolinkurl{within_style_sensitivity_axis_congruence.csv}) cho thấy lời giải MFA phần dư trên $n=244$ bị \textbf{xoay và đổi thứ bậc trục} tương tự hiện tượng ở Q1: Trục 1 mới chỉ tương đồng ở mức $|\phi|=0{,}697$ với Trục 1 gốc (phương sai giải thích giảm từ 8,91\% xuống 6,30\%, đóng góp hóa học giảm từ 47,41\% xuống 31,52\%); Trục 2 gốc không còn khớp tốt với trục nào trong năm trục đầu ($|\phi|_{\max}=0{,}527$), còn Trục 2 mới thực chất khớp với \textbf{Trục 3 gốc} ($|\phi|=0{,}836$). Vì vậy, các giá trị $r_1=0{,}45$ và $r_2=0{,}39$ (trục tốt nhất trong 5 trục đầu đạt $r=0{,}56$) phản ánh độ đồng thuận trên hai trục dẫn đầu \emph{mới} sau khi trục bị ngoại lai chi phối rút lui, chứ không so sánh trực tiếp như mức tăng của cùng hai trục ban đầu. Ở năm kịch bản còn lại (gồm $\log(1+x)$, điền trung vị, loại \texttt{overall}/\texttt{barnyard} và loại nhóm biến tổng hợp \texttt{*\_all}), hai trục đầu giữ nguyên hướng ($|\phi|\ge 0{,}966$) và kết quả gần như bất biến.
+
+\subsection{Tổng hợp câu trả lời cho câu hỏi Q2}
+
+Trên cùng 250 sản phẩm, 120 biến và thang chuẩn hóa Q1, hệ số RV giảm từ 0,3540 xuống 0,1565 ($\mathrm{RV}_2$ giảm từ 0,3521 xuống 0,1054) sau khi trừ trung bình của từng biến theo chủng loại bia, cho thấy khác biệt giữa các chủng loại đóng góp rất lớn vào sự đồng thuận toàn cục. Tuy nhiên, tính gộp trên các chủng loại, RV phần dư vẫn vượt xa phân phối ngẫu nhiên từ 999 lượt hoán vị trong từng nhóm ($Z = 9{,}56$, $p=0{,}001$). Kết luận này bền vững trên cả mười kịch bản độ nhạy về dữ liệu thiếu, cỡ nhóm, loại 6 mẫu ngoại lai, biến đổi $\log(1+x)$, điền trung vị và loại các biến cảm quan thị hiếu/dư thừa/tổng hợp (\texttt{overall}, \texttt{barnyard}, \texttt{*\_all}), đồng thời phân tích thăm dò cho thấy tín hiệu nội nhóm rõ nhất ở Stout/Porter, Kriek, Blond, Pils/Lager và Lambic (với lưu ý độ nhạy theo thang đo của từng nhóm cỡ nhỏ).

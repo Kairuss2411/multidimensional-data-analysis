@@ -1,0 +1,36 @@
+\section{Tổng quan phương pháp và bối cảnh nghiên cứu}
+
+\subsection{Từ nghiên cứu dự đoán gốc đến câu hỏi về cấu trúc đa chiều}
+
+Trong công bố gốc trên \textit{Nature Communications}, Schreurs và cộng sự [1] kết hợp phép đo hóa học chi tiết và đánh giá của hội đồng nếm được huấn luyện trên 250 sản phẩm bia Bỉ (gồm các nhóm thuộc tính về mạch nha, hoa bia, ester, hương vị bất thường, gia vị và cảm giác miệng) nhằm xây dựng mô hình học máy dự đoán thị hiếu và đặc tính cảm quan. Báo cáo gốc cũng ghi nhận một số mối liên hệ song biến nổi bật, chẳng hạn tương quan Spearman khoảng 0,82 giữa nồng độ ethanol và cảm nhận độ cồn, hay 0,68 giữa hàm lượng iso-alpha acid và cảm nhận vị đắng.
+
+Tuy nhiên, các tương quan từng cặp biến như vậy mới phản ánh những lát cắt rời rạc. Trong thực tế, các hợp chất hóa học tương quan chéo rất mạnh theo con đường lên men hoặc nguyên liệu, còn cảm nhận vị giác lại mang tính tổng hợp. Việc chỉ nhìn từng cặp biến không cho biết liệu toàn bộ không gian hóa học và không gian cảm quan có cùng cấu trúc hình học hay không, cũng như chiều biến thiên nào đóng vai trò cầu nối giữa hai khối dữ liệu.
+
+\paragraph{Phân biệt bài toán dự đoán và phân tích cấu trúc}
+
+Khác với bài toán dự đoán vốn tập trung tối ưu sai số ước lượng cho một biến mục tiêu trên tập kiểm tra mới, nghiên cứu này tiếp cận bài toán dưới góc độ \textit{khám phá cấu trúc liên khối}. Các thước đo trọng tâm gồm tỷ lệ quán tính giải thích, mức đóng góp của từng khối và từng biến lên trục nhân tố chung, tương quan điểm chiếu riêng phần cũng như hệ số đồng thuận cấu hình RV. Toàn bộ phân tích hướng tới mô tả và kiểm chứng cấu trúc liên hệ trong tập mẫu quan sát được, không nhằm đánh giá độ chính xác dự báo cho sản phẩm ngoài mẫu.
+
+\paragraph{Vai trò của chủng loại bia như một yếu tố phân tầng tự nhiên}
+
+Các chủng loại bia Bỉ khác nhau rõ rệt về nguyên liệu, quy trình lên men và đặc trưng cảm quan. Chẳng hạn, bia không cồn và bia mạnh cách xa nhau cả về nồng độ ethanol lẫn cảm nhận độ cồn. Khi gộp các chủng loại, những chênh lệch này làm tăng mức tương ứng quan sát giữa hai khối. Phân tích within-style đặt từng sản phẩm vào hệ quy chiếu của nhóm bằng cách trừ trung bình theo chủng loại. Nhờ đó, Q2 đánh giá mức tương ứng giữa các độ lệch quanh trung bình nhóm.
+
+\subsection{Kiến trúc phối hợp các phương pháp phân tích}
+
+Thay vì chỉ dùng một kỹ thuật đơn lẻ, báo cáo phối hợp tuần tự các phương pháp bổ trợ lẫn nhau nhằm đi từ tổng quan đơn biến đến cấu trúc đa chiều và kiểm chứng suy luận (Bảng~\ref{tab:method-arch}).
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Kiến trúc phối hợp các phương pháp phân tích trong nghiên cứu}
+\label{tab:method-arch}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}X@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Phương pháp & \color{white}\bfseries Phạm vi áp dụng & \color{white}\bfseries Vai trò trong mạch lập luận \\
+Welch / ANOVA & Bốn chỉ tiêu cốt lõi theo 20 chủng loại (độ nhạy đủ 22 nhóm) & Xác nhận mức độ phân tách giữa các chủng loại bia ở cấp biến đơn lẻ, tạo tiền đề định lượng cho Q2. \\
+PCA đơn khối & Từng khối hóa học (70 biến) và cảm quan (50 biến) & Nhận diện cấu trúc nội khối, phát hiện trục bị cá thể cực đoan chi phối, biến dư thừa và cung cấp trị riêng nền $\lambda_1$ cho MFA. \\
+MFA toàn cục & Hai khối song song trên 250 sản phẩm (+ độ nhạy ngoại lai/thang đo) & Cân bằng ảnh hưởng ban đầu của hai khối, dựng không gian chung để trả lời Q1 và kiểm tra độ vững trước mẫu cực đoan. \\
+Within-style MFA + hoán vị & Ma trận phần dư theo chủng loại (+ độ nhạy thiếu/ngoại lai/log) & Loại chênh lệch trung bình giữa các chủng loại, định lượng phần đồng thuận còn lại bằng RV và kiểm định hoán vị để trả lời Q2. \\
+HCPC (thăm dò) & 5 chiều đầu của MFA toàn cục (39,97\% quán tính) & Phân cụm phân cấp bổ trợ nhằm khảo sát mức trùng khớp tự nhiên với 22 chủng loại và xác nhận cụm các mẫu cực đoan. \\
+\bottomrule
+\end{tabularx}
+\end{table}

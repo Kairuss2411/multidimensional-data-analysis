@@ -1,0 +1,44 @@
+\section{Giới thiệu}
+
+\subsection{Bối cảnh và mục tiêu nghiên cứu}
+
+Hương vị của một sản phẩm bia là kết quả tổng hợp của hàng chục hợp chất hóa học bay hơi, acid hữu cơ, độ cồn, độ đắng vật lý cùng cách các thành phần này được hệ giác quan con người tiếp nhận. Trong thực tiễn phân tích thực phẩm, phép đo hóa học bằng thiết bị có ưu thế về tính khách quan và khả năng định lượng từng hợp chất riêng lẻ, trong khi đánh giá của hội đồng nếm mô tả các trải nghiệm tích hợp như độ đầy miệng (\textit{body}), hậu vị hay cảm nhận độ cồn. Tuy nhiên, sự tương ứng giữa hai nguồn dữ liệu này hiếm khi đồng đều trên mọi phương diện: một số biến thiên hóa học chuyển hóa trực tiếp thành cảm nhận rõ ràng ở người nếm, trong khi nhiều biến thiên khác có thể chỉ mang tính đặc thù của một khối đo hoặc bị chi phối bởi một số ít sản phẩm cực đoan.
+
+Nghiên cứu của Schreurs và cộng sự [1] công bố hồ sơ hóa học và cảm quan của 250 sản phẩm bia thương mại Bỉ. Bộ dữ liệu này mở ra một câu hỏi về cấu trúc dữ liệu. Khi đặt hai hồ sơ cạnh nhau, các sản phẩm có hóa học tương tự nhau có được đánh giá tương tự về cảm quan hay không? Tập mẫu gồm 22 chủng loại bia. Chênh lệch trung bình giữa các chủng loại có thể góp phần vào sự tương ứng quan sát trên toàn mẫu. So sánh thêm các sản phẩm quanh trung bình của chính chủng loại giúp đánh giá mức tương ứng ở cấp sản phẩm.
+
+\paragraph{Đơn vị phân tích và phạm vi suy luận}
+
+Mỗi quan sát là một sản phẩm bia thương mại, được ghép một-một giữa hai bảng. Điểm cảm quan là điểm tổng hợp của hội đồng nếm ở cấp sản phẩm. Phạm vi suy luận của báo cáo là mối liên hệ thống kê giữa hai hồ sơ ở cấp sản phẩm, không diễn giải theo hướng nhân quả.
+
+\paragraph{Đóng góp chính của báo cáo}
+
+Báo cáo xây dựng một quy trình phân tích đa chiều nhất quán và tái lập hoàn toàn bằng R, đi từ khám phá từng khối biến (PCA), đối chiếu khác biệt theo chủng loại bia trên các chỉ tiêu cốt lõi (Welch/ANOVA), đến tích hợp liên khối (MFA toàn cục kèm độ nhạy ngoại lai) và kiểm chứng cấu trúc nội nhóm (within-style MFA kết hợp hoán vị phân tầng). Cách tiếp cận này làm rõ cả những trục đồng thuận mạnh nhất lẫn tác động của các sản phẩm cực đoan lên cấu trúc hình học, đồng thời định lượng mức độ thay đổi của hệ số đồng thuận RV khi giữ cố định thang chuẩn hóa trước và sau khi loại bỏ hiệu ứng trung bình của chủng loại bia.
+
+\subsection{Câu hỏi nghiên cứu và khung trả lời}
+
+Để làm rõ hai khía cạnh vừa nêu, nghiên cứu tập trung giải quyết hai câu hỏi chính và một câu hỏi bổ trợ, với khung bằng chứng định lượng tóm tắt trong Bảng~\ref{tab:intro-questions}:
+
+\begin{itemize}
+  \item \textbf{Q1 (Cấu trúc đồng thuận toàn cục):} Hồ sơ hóa học và hồ sơ cảm quan đồng thuận đến mức nào khi mô tả sự khác biệt giữa 250 sản phẩm bia? Những chiều biến thiên nào nhận được sự đóng góp cân bằng từ cả hai khối, và những chiều nào chủ yếu phản ánh biến động riêng của một nguồn đo hoặc của các mẫu cực đoan?
+  \item \textbf{Q2 (Vai trò của chủng loại bia):} Mức đồng thuận giữa hai khối thay đổi ra sao sau khi loại bỏ chênh lệch trung bình theo từng chủng loại bia? Khi chỉ xét biến thiên giữa các sản phẩm trong cùng chủng loại, hệ số RV quan sát được có còn cao hơn mức kỳ vọng khi ghép ngẫu nhiên hồ sơ cảm quan và hóa học trong từng nhóm hay không?
+  \item \textbf{Phân tích bổ trợ (Khác biệt theo chủng loại trên các chỉ tiêu cốt lõi):} Bốn chỉ tiêu đại diện được xác định trước gồm nồng độ ethanol, pH, vị đắng cảm quan và độ đầy miệng có thực sự phân tách rõ rệt giữa các chủng loại bia để làm tiền đề cho giả thuyết của Q2 hay không?
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Khung câu hỏi nghiên cứu, bằng chứng định lượng và cách thức diễn giải}
+\label{tab:intro-questions}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Câu hỏi & \color{white}\bfseries Bằng chứng định lượng & \color{white}\bfseries Cách thức diễn giải \\
+Q1 & Hệ số RV chuẩn hóa, phổ quán tính MFA, đóng góp khối/biến, trục và cá thể riêng phần, độ nhạy ngoại lai & Đánh giá mức tương đồng tổng thể kết hợp phân tích bản chất hóa học - cảm quan trên từng trục chung, trục đặc thù và độ bền trước các mẫu cực đoan. \\
+Q2 & RV toàn cục so với RV phần dư, $p$ hoán vị phân tầng, tương quan điểm chiếu theo trục, độ nhạy thiếu dữ liệu/ngoại lai/log & Đối chiếu trực tiếp trên cùng tập mẫu, cùng biến và cùng độ lệch chuẩn chuẩn hóa để cô lập ảnh hưởng trung bình của chủng loại. \\
+Bổ trợ & Welch/ANOVA, Kruskal--Wallis, hiệu chỉnh Holm và $\eta^2$, $\omega^2$, $\omega^2_{\text{Welch}}$ kèm CI 95\% & Kiểm chứng sự phân hóa giữa các chủng loại trên bốn chỉ tiêu cốt lõi trước khi bước vào mô hình hóa nội nhóm. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cần lưu ý rằng hai câu hỏi chính trả lời hai khía cạnh bổ sung cho nhau: Q1 khảo sát bức tranh tổng thể của tập mẫu gộp, còn Q2 cô lập phần biến thiên còn lại quanh giá trị điển hình của từng chủng loại bia. Phép kiểm định hoán vị phân tầng kiểm tra xem cấu trúc phần dư có khác mức ngẫu nhiên hay không, chứ không trực tiếp kiểm định ý nghĩa thống kê của hiệu số giữa RV toàn cục và RV phần dư.
+
+{\small\itshape Lưu ý diễn giải: Hệ số RV không có ngưỡng cắt cứng để phân loại mức yếu hay mạnh một cách phổ quát, vì độ lớn của RV chịu ảnh hưởng bởi cỡ mẫu, số chiều của hai khối và cấu trúc tương quan nội khối. Do đó, báo cáo diễn giải RV thông qua đối chiếu trên cùng thang chuẩn hóa và so sánh với phân phối nền từ hoán vị.\par}

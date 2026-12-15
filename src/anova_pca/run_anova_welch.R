@@ -33,15 +33,28 @@ run_anova_welch <- function(config_path = "config/project_config.yml") {
     filter(Freq < cfg_a$min_style_size) %>%
     rename(n_beers = Freq)
 
-  run_tests <- function(data) {
-    add_holm(dplyr::bind_rows(lapply(vars, function(v) test_one_variable(data, v, cfg_a$alpha, cfg_a$primary_test))), method)
+  n_boot_ci <- if (!is.null(cfg_a$n_boot_ci)) as.integer(cfg_a$n_boot_ci) else 2000L
+  run_tests <- function(data, run_boot = FALSE) {
+    add_holm(dplyr::bind_rows(lapply(seq_along(vars), function(idx) {
+      v <- vars[idx]
+      b_seed <- if (run_boot) as.integer(cfg$analysis$random_seed) + 100L + idx else NULL
+      test_one_variable(data, v, cfg_a$alpha, cfg_a$primary_test,
+                        n_boot_ci = if (run_boot) n_boot_ci else 0L,
+                        boot_seed = b_seed)
+    })), method)
   }
-  tests <- run_tests(d)
-  tests$effect_size_label <- as.character(effect_label(ifelse(tests$primary_test == "welch", tests$omega2_welch, tests$omega2_anova)))
+  # Run SD-ratio simulation first with the primary project seed so its null
+  # draws stay completely decoupled from bootstrap CIs.
+  set_reproducible_seed(cfg$analysis$random_seed)
   ratio_null <- sd_ratio_null(as.integer(table(d$style)), cfg_a$n_sd_ratio_sim)
+
+  tests <- run_tests(d, run_boot = TRUE)
+  # Cohen's 0.01/0.06/0.14 benchmarks are defined on the variance-explained
+  # scale (classic omega^2 / eta^2), not on Welch's variance-weighted omega^2.
+  tests$effect_size_label <- as.character(effect_label(tests$omega2_anova))
   tests$sd_ratio_null_p_exceed <- vapply(tests$sd_ratio, function(x) mean(ratio_null >= x), numeric(1))
 
-  sens <- run_tests(d_all)
+  sens <- run_tests(d_all, run_boot = FALSE)
   sens_cmp <- data.frame(
     variable = tests$variable,
     scenario_main_n_styles = tests$n_styles,

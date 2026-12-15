@@ -1,0 +1,207 @@
+\section{Kết quả đa biến: PCA từng khối và MFA toàn cục}
+
+\subsection{Cấu trúc nội khối của dữ liệu hóa học (PCA hóa học)}
+
+Phép phân tích thành phần chính trên 70 chỉ tiêu hóa học chuẩn hóa cho thấy phương sai phân tán trên nhiều chiều, phản ánh tính đa dạng của các nhóm hợp chất được đo. Ba thành phần đầu tiên giải thích tổng cộng 34,10\% phương sai khối hóa học (lần lượt 14,81\%, 12,52\% và 6,77\%, Bảng~\ref{tab:pca-leading}), nhưng lại mang bản chất hoàn toàn khác nhau khi đối chiếu với cấu trúc chủng loại và các sản phẩm cá biệt.
+
+\textbf{Thành phần thứ nhất (PC1 hóa học, 14,81\% phương sai)} quy tụ các hợp chất thơm dạng vết như \texttt{Z.nerolidol} (hệ số tải $+0{,}89$), \texttt{E.caryophyllene} ($+0{,}84$), \texttt{styrene} ($+0{,}82$), \texttt{ethyl.butyrate} ($+0{,}80$), \texttt{hexyl.acetate} ($+0{,}79$) và \texttt{X3Z.hexenol} ($+0{,}76$). Thoạt nhìn đây là trục lớn nhất của khối hóa học, nhưng phân tích đóng góp cá thể cho thấy trục này bị chi phối bởi một nhóm rất nhỏ các sản phẩm có nồng độ hợp chất vết cực đại: riêng sản phẩm Fruitbeer mã \texttt{\#177} (\texttt{beer\_id = 5425100322608}) đóng góp tới 41,87\% vào phương sai của PC1, và chỉ sáu sản phẩm (2,4\% mẫu) đã chiếm 86,51\% tổng đóng góp của trục. Đồng thời, tỷ lệ phương sai của PC1 gắn với chủng loại bia chỉ đạt $\eta^2 = 0{,}13$. Vì vậy, PC1 không phải một chiều phân biệt chủng loại bia phổ quát mà là trục phản ánh đặc trưng cá biệt của vài mẫu có hồ sơ hương thơm đậm đặc.
+
+Ngược lại, \textbf{thành phần thứ hai (PC2 hóa học, 12,52\%)} và \textbf{thành phần thứ ba (PC3 hóa học, 6,77\%)} mới phản ánh hai trục cấu trúc cốt lõi của bia Bỉ, với mức gắn kết rất cao theo chủng loại ($\eta^2$ lần lượt bằng $0{,}74$ và $0{,}65$):
+\begin{itemize}
+  \item \textbf{PC2 hóa học} gắn với các chỉ tiêu về cường độ lên men. Hệ số tải cao xuất hiện ở ethanol ($+0{,}86$), năng lượng (\texttt{kcalperc}, $+0{,}77$), isopentyl acetate ($+0{,}75$), isobutyl acetate ($+0{,}73$), isoamyl alcohol ($+0{,}72$) và glycerol ($+0{,}69$). Trung bình điểm trục thấp ở nhóm bia nhẹ và bia trái cây, cao ở Strong ale, Tripel và Christmas.
+  \item \textbf{PC3 hóa học} phản ánh một hướng biến thiên về độ chua. Hệ số tải dương xuất hiện ở acid lactic ($+0{,}73$), acid acetic ($+0{,}67$) và ethyl isovalerate ($+0{,}67$), còn pH có hệ số tải âm ($-0{,}48$). Kriek, Lambic và West Flanders ale là những chủng loại có trung bình điểm trục cao.
+\end{itemize}
+
+Trong kiểm tra độ nhạy PCA, khi đưa sáu sản phẩm đóng góp nhiều nhất cho PC1 thành cá thể bổ sung ($n = 244$), PC1 ban đầu không còn tương ứng rõ với trục nào (hệ số tương đồng Tucker giữa các bộ hệ số tải lớn nhất chỉ đạt $|\phi|=0{,}61$, với PC2 mới), còn PC2 ban đầu trở thành PC1 mới ($|\phi|=0{,}95$). Với PC3 ban đầu, trục ghép tốt nhất đạt $|\phi|=0{,}71$, cho thấy diễn giải về độ chua nhạy hơn với việc thay đổi các sản phẩm tham gia dựng trục. Những sản phẩm chi phối mạnh trị riêng thứ nhất của khối hóa học cũng tác động trực tiếp đến trọng số khối $1/\lambda_1$ trong MFA.
+
+\subsection{Cấu trúc nội khối của dữ liệu cảm quan (PCA cảm quan)}
+
+Trên mặt phẳng PC1--PC2 cảm quan, tỷ lệ đóng góp lớn nhất của một sản phẩm chỉ là 4,77\% (không sản phẩm nào vượt ngưỡng 5\%). Ba thành phần đầu tiên giải thích tổng cộng 41,14\% phương sai (lần lượt 17,29\%, 13,02\% và 10,83\%, Bảng~\ref{tab:pca-leading}).
+
+\begin{itemize}
+  \item \textbf{PC1 cảm quan (17,29\% phương sai)} gắn với độ mạnh, vị đắng và độ đầy miệng, với $\eta^2 = 0{,}70$ theo chủng loại. Các tải dương nổi bật gồm cảm nhận độ cồn (\texttt{alcohol}, $+0{,}81$), hương vị hoa bia (\texttt{F\_hops\_all}, $+0{,}79$), độ đầy miệng (\texttt{body}, $+0{,}77$), vị đắng (\texttt{bitternes}, $+0{,}75$) và hậu vị (\texttt{aftertaste}, $+0{,}67$).
+  \item \textbf{PC2 cảm quan (13,02\%, $\eta^2 = 0{,}38$)} thể hiện sự đối lập giữa \textit{nhóm hương ester, vị ngọt và mạch nha caramel} (\texttt{F\_esters\_all} $+0{,}67$, \texttt{F\_esters\_isoaa} $+0{,}65$, \texttt{sweetness} $+0{,}60$, \texttt{F\_malt\_cara} $+0{,}55$) với \textit{nhóm hương hoa bia cam chanh và tổng thể} (\texttt{F\_hops\_citrus} $-0{,}53$, \texttt{A\_hops\_all} $-0{,}52$).
+  \item \textbf{PC3 cảm quan (10,83\%, $\eta^2 = 0{,}28$)} đối lập sắc thái \textit{trái cây nhiệt đới và hương ester hoa quả} (\texttt{A\_esters\_all} $+0{,}58$, \texttt{F\_hops\_tropical} $+0{,}57$) với nhóm hương \textit{mạch nha nền} (\texttt{A\_malt\_all} $-0{,}52$, \texttt{F\_malt\_all} $-0{,}50$).
+\end{itemize}
+
+Trong 25 cặp giữa năm PC đầu của mỗi khối, tương quan điểm lớn nhất theo trị tuyệt đối xuất hiện giữa PC2 hóa học và PC1 cảm quan ($r=0{,}71$). Tiếp theo là PC3 hóa học và PC4 cảm quan ($r=0{,}59$, cặp gắn với độ chua), và PC5 hóa học với PC2 cảm quan ($r=-0{,}50$). Với PC1 hóa học, tương quan lớn nhất về trị tuyệt đối trong năm PC cảm quan đầu chỉ là $0{,}15$.
+
+\subsection{Số trục diễn giải và đánh giá biểu đồ PCA}
+\label{sec:pca-retention}
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Trị riêng và tỷ lệ phương sai của ba thành phần chính đầu tiên ở từng khối}
+\label{tab:pca-leading}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Thành phần & \color{white}\bfseries Trị riêng hóa học & \color{white}\bfseries Hóa học (\%) & \color{white}\bfseries Trị riêng cảm quan & \color{white}\bfseries Cảm quan (\%) \\
+PC1 & 10,36 & 14,81 & 8,65 & 17,29 \\
+PC2 & 8,77 & 12,52 & 6,51 & 13,02 \\
+PC3 & 4,74 & 6,77 & 5,42 & 10,83 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trên biểu đồ scree (Hình~\ref{fig:pca-scree}), bước giảm lớn xuất hiện sau PC2 ở hóa học (8,77 xuống 4,74) và sau PC3 ở cảm quan (5,42 xuống 3,32). Phân tích song song ghi nhận 9 trục đầu của khối hóa học và 8 trục đầu của khối cảm quan vượt ngưỡng tham chiếu hoán vị. Tiêu chí Kaiser giữ lần lượt 19 và 12 trục, còn mô hình que gãy giữ 5 trục mỗi khối. Báo cáo diễn giải ba trục đầu mỗi khối, lần lượt bao quát 34,10\% và 41,14\% phương sai. Việc trình bày thêm PC3 hóa học giúp mô tả hướng liên quan đến độ chua đã quan sát khi đối chiếu điểm PCA giữa hai khối. Phụ lục B liệt kê 30 trị riêng đầu của mỗi khối và các biến có đóng góp cao.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.96\linewidth,height=7.8cm,keepaspectratio]{Images/pca_chemical_scree.png}
+\par{\small (a) Khối hóa học}
+\par\smallskip
+\includegraphics[width=.96\linewidth,height=7.8cm,keepaspectratio]{Images/pca_sensory_scree.png}
+\par{\small (b) Khối cảm quan}
+\caption{Biểu đồ scree của hai khối. Màu cột đánh dấu các trục vượt ngưỡng phân tích song song. Vùng tô nền đánh dấu ba trục được diễn giải.}
+\label{fig:pca-scree}
+\end{figure}
+
+Trên hai biplot ở Hình~\ref{fig:pca-biplot} (giải thích 27,33\% phương sai hóa học và 30,31\% phương sai cảm quan), sự tương phản hình học giữa hai khối hiện ra rất trực quan. Ở biểu đồ hóa học, hầu hết 250 sản phẩm xếp dọc theo phương thẳng đứng của PC2 (mũi tên \texttt{ethanol..v.v.} và \texttt{kcalperc}), trong khi chỉ một vài điểm vươn xa sang bên phải theo hướng PC1 (các mũi tên hợp chất thơm vết). Trái lại, biểu đồ cảm quan cho thấy các sản phẩm trải đều trên cả hai chiều: trục ngang kéo theo hướng \texttt{alcohol}, \texttt{body}, \texttt{bitternes} và hoa bia, còn trục dọc phân tách nhánh ester/ngọt lên phía trên và hoa bia thơm xuống phía dưới.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.96\linewidth,height=7.8cm,keepaspectratio]{Images/pca_chemical_biplot_dim1_dim2.png}
+\par{\small (a) Khối hóa học}
+\par\smallskip
+\includegraphics[width=.96\linewidth,height=7.8cm,keepaspectratio]{Images/pca_sensory_biplot_dim1_dim2.png}
+\par{\small (b) Khối cảm quan}
+\caption{Biplot trên hai thành phần chính đầu tiên của từng khối. Các điểm biểu thị sản phẩm bia và các mũi tên biểu thị mười biến đóng góp lớn nhất.}
+\label{fig:pca-biplot}
+\end{figure}
+
+\subsection{MFA toàn cục: mức độ cân bằng giữa hai khối}
+
+Khi hợp nhất hai khối trong MFA toàn cục trên hệ biến đã chuẩn hóa theo Q1, hệ số đồng thuận tổng thể đạt \textbf{$\mathrm{RV} = 0{,}3540$} (hệ số hiệu chỉnh $\mathrm{RV}_2 = 0{,}3521$). Hai chiều nhân tố đầu tiên giải thích tổng cộng 21,27\% quán tính chung (12,92\% ở Chiều 1 và 8,35\% ở Chiều 2), còn năm chiều đầu tiên tích lũy 39,97\% (Bảng~\ref{tab:mfa-eig}). Tỷ lệ quán tính trải rộng này cho thấy sự đa dạng của 120 thuộc tính hóa học và cảm quan không thể nén gọn chỉ vào một hay hai nhân tố đơn giản.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Trị riêng, quán tính giải thích và tỷ trọng đóng góp hai khối trên năm chiều đầu MFA toàn cục}
+\label{tab:mfa-eig}
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Chiều & \color{white}\bfseries Trị riêng & \color{white}\bfseries Quán tính (\%) & \color{white}\bfseries Cộng dồn (\%) & \color{white}\bfseries Hóa học (\%) & \color{white}\bfseries Cảm quan (\%) \\
+1 & 1,620 & 12,92 & 12,92 & 44,46 & 55,54 \\
+2 & 1,047 & 8,35 & 21,27 & 89,15 & 10,85 \\
+3 & 0,955 & 7,62 & 28,89 & 31,38 & 68,62 \\
+4 & 0,722 & 5,76 & 34,65 & 27,02 & 72,98 \\
+5 & 0,667 & 5,32 & 39,97 & 44,78 & 55,22 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.95\linewidth,height=6.4cm,keepaspectratio]{Images/mfa_group_contribution.png}
+\caption{Tỷ trọng đóng góp của khối hóa học và khối cảm quan trên năm chiều đầu MFA toàn cục.}
+\label{fig:global-mfa-contribution}
+\end{figure}
+
+Hình~\ref{fig:global-mfa-contribution} cho thấy mức tham gia của từng khối vào việc hình thành các chiều MFA (tương quan giữa điểm chiếu riêng phần của hai khối được xem xét ở Mục~\ref{sec:global-mfa-partials}):
+\begin{itemize}
+  \item \textbf{Chiều 1 và Chiều 5 nhận đóng góp gần cân bằng:} Tỷ lệ hóa học và cảm quan lần lượt là 44,46\% và 55,54\% trên Chiều 1, và 44,78\% và 55,22\% trên Chiều 5.
+  \item \textbf{Chiều thiên về hóa học (nhạy với ngoại lai):} Chiều 2 (8,35\% quán tính) nhận tới 89,15\% đóng góp từ khối hóa học và chỉ 10,85\% từ khối cảm quan; tuy nhiên Mục~\ref{sec:mfa-sensitivity} sẽ chứng minh tỷ lệ này chịu chi phối rất mạnh bởi 6 sản phẩm cực đoan.
+  \item \textbf{Các chiều thiên về cảm quan:} Chiều 3 và Chiều 4 phản ánh chủ yếu sắc thái đánh giá của hội đồng nếm (cảm quan đóng góp lần lượt 68,62\% và 72,98\%), với sự tham gia phụ trợ khoảng 27--31\% từ hóa học.
+\end{itemize}
+
+\subsection{Bản chất hóa học và cảm quan của các chiều MFA}
+
+Bảng~\ref{tab:mfa-top-vars} liệt kê tám biến đóng góp lớn nhất cho Chiều 1 (cột trái) và Chiều 2 (cột phải) của MFA toàn cục, giúp giải mã nội dung thực chất đứng sau tỷ lệ đóng góp của từng khối.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Tám biến đóng góp lớn nhất cho Chiều 1 và Chiều 2 của MFA toàn cục}
+\label{tab:mfa-top-vars}
+\begin{tabularx}{\linewidth}{@{}rXr rXr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Hạng & \color{white}\bfseries Biến dẫn đầu Chiều 1 & \color{white}\bfseries (\%) & \color{white}\bfseries Hạng & \color{white}\bfseries Biến dẫn đầu Chiều 2 & \color{white}\bfseries (\%) \\
+1 & \texttt{alcohol} (cảm quan) & 5,45 & 1 & \texttt{Z.nerolidol} (hóa học) & 6,86 \\
+2 & \texttt{body} (cảm quan) & 4,51 & 2 & \texttt{E.caryophyllene} (hóa học) & 6,09 \\
+3 & \texttt{ethanol..v.v.} (hóa học) & 4,01 & 3 & \texttt{styrene} (hóa học) & 5,49 \\
+4 & \texttt{bitternes} (cảm quan) & 3,51 & 4 & \texttt{hexyl.acetate} (hóa học) & 5,44 \\
+5 & \texttt{kcalperc} (hóa học) & 3,20 & 5 & \texttt{eugenol} (hóa học) & 5,11 \\
+6 & \texttt{F\_hops\_all} (cảm quan) & 3,12 & 6 & \texttt{ethyl.butyrate} (hóa học) & 4,74 \\
+7 & \texttt{F\_malt\_all} (cảm quan) & 2,99 & 7 & \texttt{X3Z.hexenol} (hóa học) & 4,66 \\
+8 & \texttt{aftertaste} (cảm quan) & 2,75 & 8 & \texttt{ethyl.pentanoate} (hóa học) & 4,57 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cấu trúc các chiều phản ánh nhất quán những gì PCA từng khối đã gợi ý:
+\begin{itemize}
+  \item \textbf{Chiều 1} kết hợp đồng bộ các chỉ tiêu hóa học về nồng độ ethanol và năng lượng với các điểm cảm quan về độ cồn, độ đầy miệng, vị đắng và hương vị hoa bia.
+  \item \textbf{Chiều 2} lặp lại đúng nhóm hợp chất thơm dạng vết dẫn đầu PC1 hóa học (\texttt{Z.nerolidol}, \texttt{E.caryophyllene}, \texttt{styrene}, \texttt{hexyl.acetate}, \texttt{eugenol}), bị kéo mạnh bởi sáu sản phẩm có nồng độ vượt trội.
+  \item \textbf{Chiều 3 đến Chiều 5} được trình bày chi tiết ở Phụ lục C. Các biến cảm quan về ester, vị ngọt, hoa bia và mạch nha nổi bật trên Chiều 3 và Chiều 4. Trên Chiều 5, hai khối đồng quy quanh nhóm độ chua gồm các điểm cảm quan \texttt{acetic} (7,40\%), \texttt{acidity} (7,16\%), \texttt{lactic} (5,21\%) và các chỉ tiêu hóa học \texttt{ethyl\_isovalerate} (6,17\%), \texttt{lactic\_acid.mg.L.} (5,63\%) và \texttt{acetic\_acid.g.L.} (4,48\%).
+\end{itemize}
+
+\subsection{Bản đồ sản phẩm và phân bố các chủng loại bia trên MFA}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.98\linewidth,height=9.2cm,keepaspectratio]{Images/mfa_individuals_dim1_dim2.png}
+\caption{Bản đồ 250 sản phẩm bia trên mặt phẳng hai chiều đầu tiên của MFA toàn cục: tô màu 6 chủng loại tiêu biểu hai đầu Chiều 1 (16 chủng loại trung gian hiển thị màu xám) và gắn nhãn 6 mã bia đóng góp lớn nhất cho Chiều 2.}
+\label{fig:global-mfa-individuals}
+\end{figure}
+
+Trong Hình~\ref{fig:global-mfa-individuals}, các sản phẩm Low/No alcohol, Lambic và Fruitbeer tập trung về phía điểm Chiều 1 thấp, còn Strong ale, Tripel và Christmas có tọa độ Chiều 1 cao hơn; nhiều sản phẩm thuộc các chủng loại trung gian chồng lấp quanh gốc tọa độ. Trên Chiều 2, đại đa số sản phẩm nằm gần mức 0, trong khi sáu sản phẩm tách vọt lên phía trên gồm Fruitbeer mã \texttt{\#177} (đóng góp 40,74\% Chiều 2), Hoppy \texttt{\#9} (12,37\%), Blond \texttt{\#5} (9,48\%), Brut \texttt{\#130} (7,31\%), Tripel \texttt{\#34} (4,02\%) và Christmas \texttt{\#181} (3,88\%); cộng chung sáu mẫu này chiếm tới \textbf{77,81\% quán tính Chiều 2} (từ hạng 7 là mẫu \texttt{\#158}, mức đóng góp rơi mạnh xuống còn 1,54\%). Đáng chú ý, đây cũng chính là đúng 6 sản phẩm dẫn đầu PC1 hóa học (Mục 6.1), Cụm 1 và Cụm 8 của HCPC (Mục 8.3) và tập loại trừ ở Q2 (Mục 7.5), tạo sự đồng nhất tuyệt đối giữa toàn bộ các mô-đun.
+
+Cần lưu ý rằng các nhãn chủng loại chỉ được dùng để tô màu hậu nghiệm nhằm hỗ trợ đọc cấu trúc, hoàn toàn không tham gia thuật toán tìm trục. Với 21,27\% quán tính trên hai chiều đầu, bản đồ này minh họa xu hướng phân tách chính giữa các chủng loại, nhưng không hàm ý rằng mọi chủng loại tách rời tuyệt đối trong không gian đa chiều.
+
+\subsection{Phân tích trục riêng phần và cá thể riêng phần}
+\label{sec:global-mfa-partials}
+
+Hình~\ref{fig:global-mfa-partial-axes} biểu diễn tương quan giữa năm PC đầu của từng khối và hai chiều MFA đầu. PC1 cảm quan và PC2 hóa học tương quan lần lượt $0{,}94$ và $0{,}89$ với Chiều 1 MFA, củng cố diễn giải Chiều 1 theo độ cồn, độ đầy miệng và vị đắng. Ngược lại, PC1 hóa học tương quan $0{,}94$ với Chiều 2 MFA, khớp với nhóm hợp chất thơm dạng vết nổi bật trên chiều này.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.96\linewidth,height=9.2cm,keepaspectratio]{Images/mfa_partial_axes_dim1_dim2.png}
+\caption{Tương quan giữa năm PC đầu của từng khối và hai chiều đầu của MFA toàn cục trên dữ liệu chuẩn hóa.}
+\label{fig:global-mfa-partial-axes}
+\end{figure}
+
+Hình~\ref{fig:global-mfa-partial-individuals} nối hai điểm chiếu riêng phần (hóa học và cảm quan) của cùng một sản phẩm trên mặt phẳng Chiều 1--Chiều 2 cho 15 sản phẩm đóng góp lớn nhất, gắn nhãn theo mã sản phẩm ngắn (\texttt{beer}). Có thể thấy các đoạn nối thẳng đứng rất dài ở các mẫu \texttt{\#177}, \texttt{\#9}, \texttt{\#5}, \texttt{\#130}, \texttt{\#34} và \texttt{\#181}: điểm chiếu hóa học của chúng vọt lên rất cao theo Chiều 2 trong khi điểm chiếu cảm quan vẫn nằm sát mức 0. Tính trên toàn bộ 250 sản phẩm, tương quan Pearson giữa hai bộ điểm chiếu đạt $r = 0{,}77$ ở Chiều 1, chỉ $0{,}27$ ở Chiều 2, $0{,}51$ ở Chiều 3, $0{,}38$ ở Chiều 4 và $0{,}51$ ở Chiều 5. Như vậy, hai khối sắp xếp sản phẩm tương ứng nhất trên Chiều 1 và Chiều 5.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.99\linewidth,height=8.4cm,keepaspectratio]{Images/mfa_partial_individuals_dim1_dim2.png}
+\caption{Điểm chiếu riêng phần của 15 sản phẩm có đóng góp lớn nhất trên mặt phẳng hai chiều đầu của MFA toàn cục (Panel A: toàn cảnh; Panel B: phóng lớn 7 sản phẩm ở vùng Chiều 1 âm). Chấm đậm ở giữa là tọa độ MFA chung; nhãn ghi mã sản phẩm (\texttt{\#beer}).}
+\label{fig:global-mfa-partial-individuals}
+\end{figure}
+
+\subsection{Độ nhạy của MFA toàn cục trước cá thể cực đoan và phép biến đổi}
+\label{sec:mfa-sensitivity}
+
+Vì 6 sản phẩm chiếm tới 77,81\% Chiều 2 và một số biến hóa học có cực trị đơn biến trên 99\% tổng bình phương, việc kiểm tra độ nhạy là bắt buộc để phân biệt cấu trúc phổ quát với hiệu ứng ngoại lai. Trong mọi kịch bản loại mẫu, bước điền thiếu và chuẩn hóa được tính lại hoàn toàn trên tập con còn lại; trong các kịch bản biến đổi ($\log(1+x)$, Winsorize 1\%--99\%, biến đổi hạng), phép biến đổi được áp dụng trên dữ liệu gốc trước khi điền ô thiếu trên thang đã biến đổi (Bảng~\ref{tab:mfa-sensitivity}).
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Kiểm tra độ nhạy của MFA toàn cục (Q1) trước mẫu cực đoan, phương pháp điền thiếu, lọc biến và biến đổi thang đo}
+\label{tab:mfa-sensitivity}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrrr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Kịch bản & \color{white}\bfseries $n$ & \color{white}\bfseries RV & \color{white}\bfseries $\mathrm{RV}_2$ & \color{white}\bfseries Dim 1 (\%) & \color{white}\bfseries Dim 2 (\%) & \color{white}\bfseries HH 1 (\%) & \color{white}\bfseries HH 2 (\%) \\
+Gốc (chuẩn hóa Q1) & 250 & 0,3540 & 0,3521 & 12,92 & 8,35 & 44,46 & 89,15 \\
+Loại mẫu cực đoan nhất (\texttt{\#177}) & 249 & 0,3682 & 0,3548 & 13,00 & 7,88 & 46,62 & 77,60 \\
+Loại riêng 2 mẫu cực trị $>99\%$ SS (\texttt{\#151,\#156}) & 248 & 0,3363 & 0,3395 & 12,95 & 8,84 & 40,41 & 91,20 \\
+Loại 4 mẫu cực trị đơn biến (\texttt{\#151,\#156,\#177,\#9}) & 246 & 0,3698 & 0,3609 & 12,88 & 7,86 & 47,58 & 67,95 \\
+Loại 6 mẫu dẫn đầu Dim 2 (\texttt{\#177,\#9,\#5,\#130,\#34,\#181}) & 244 & 0,4190 & 0,4052 & 13,19 & 7,97 & 49,80 & 37,23 \\
+Điền trung vị khối hóa học & 250 & 0,3543 & 0,3526 & 12,92 & 8,31 & 44,67 & 89,13 \\
+Loại \texttt{overall} \& \texttt{barnyard} (48 biến CQ) & 250 & 0,3566 & 0,3554 & 13,06 & 8,43 & 44,42 & 90,19 \\
+Loại 6 biến tổng hợp \texttt{*\_all} (44 biến CQ) & 250 & 0,3592 & 0,3542 & 12,41 & 8,05 & 44,54 & 89,06 \\
+Loại \texttt{*\_all}, \texttt{overall} \& \texttt{barnyard} (42 biến CQ) & 250 & 0,3630 & 0,3590 & 12,56 & 8,15 & 44,50 & 89,55 \\
+$\log(1+x)$ trước khi điền (59 biến hóa học) & 250 & 0,3647 & 0,3453 & 13,55 & 8,76 & 44,04 & 86,34 \\
+Winsorize (1\%--99\%) 70 biến hóa học, trước khi điền & 250 & 0,3529 & 0,3315 & 13,37 & 8,90 & 42,17 & 90,13 \\
+Biến đổi hạng (\texttt{rank}) 70 biến hóa học, trước khi điền & 250 & 0,4282 & 0,3940 & 14,85 & 8,87 & 49,82 & 37,21 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:mfa-sensitivity} bộc lộ ba phát hiện trọng yếu cho câu trả lời Q1:
+\begin{enumerate}
+  \item \textbf{Chiều 1 vững chắc trong mọi kịch bản:} Tỷ lệ quán tính (12,41--14,85\%) và đóng góp cân bằng của khối hóa học (40,41--49,82\%) hầu như bất biến, xác nhận trục cường độ lên men / độ cồn / độ đầy miệng / vị đắng là cầu nối liên khối cốt lõi của bia Bỉ.
+  \item \textbf{Chiều 2 ``đặc thù hóa học 89,15\%'' chủ yếu là hiệu ứng của 6 sản phẩm cực đoan và độ lệch thang tuyến tính, không phải do hai cực trị đơn biến \texttt{\#151}/\texttt{\#156}:} Khi tách riêng hai mẫu cực trị đơn biến $>99\%$ SS (\texttt{\#151}, \texttt{\#156}, $n=248$), Chiều 2 gốc vẫn giữ nguyên ($|\phi|=0{,}951$, đóng góp hóa học 91,20\%) và RV toàn cục giảm nhẹ xuống 0,3363 ($\mathrm{RV}_2=0{,}3395$); mức tăng lên 0,3698 ở kịch bản 4 mẫu chủ yếu do đồng thời loại thêm \texttt{\#177} và \texttt{\#9}. Ngược lại, khi loại đúng 6 mẫu dẫn đầu Chiều 2 (2,4\% tập mẫu, đồng bộ 1--1 với PCA, HCPC và Bảng~\ref{tab:within-outliers-log}), RV toàn cục tăng từ 0,3540 lên \textbf{0,4190} ($\mathrm{RV}_2$ tăng từ 0,3521 lên 0,4052). Cột ``HH 2'' của bảng là đóng góp hóa học vào \emph{trục thứ hai của lời giải mới}, không phải của cùng một trục: so khớp hệ số tải bằng hệ số tương đồng Tucker (\nolinkurl{q1_sensitivity_axis_congruence.csv}) cho thấy Chiều 1 giữ nguyên ($|\phi|=0{,}991$), nhưng \textbf{Chiều 2 gốc (hợp chất thơm dạng vết) biến mất khỏi năm chiều đầu} ($|\phi|$ lớn nhất chỉ 0,427). Trục thứ hai mới thực chất là \textbf{Chiều 3 gốc} (ester/ngọt đối lập hoa bia; $|\phi|=0{,}875$), với đóng góp hóa học \textbf{37,23\%} và tương quan điểm chiếu riêng phần hai khối $r=0{,}63$; các Chiều 4 và 5 gốc dịch lên thành Chiều 3 và 4 ($|\phi|=0{,}956$ và $0{,}920$). Hiện tượng tương tự xảy ra khi chuyển khối hóa học sang thang hạng (\texttt{rank}): Chiều 2 gốc không còn tương ứng ($|\phi|\le 0{,}49$), trục thứ hai mới khớp Chiều 3 gốc ($|\phi|=0{,}867$, đóng góp hóa học \textbf{37,21\%}) và RV tăng lên \textbf{0,4282} ($\mathrm{RV}_2 = 0{,}3940$). Như vậy, con số 37\% không có nghĩa Chiều 2 ``giảm tỉ trọng hóa học'', mà là trục hóa học đặc thù chỉ tồn tại nhờ 6 sản phẩm cực đoan và nhường chỗ cho một trục đồng thuận vốn đã có sẵn. Ngược lại, phép biến đổi $\log(1+x)$ và cắt ngưỡng Winsor 1\%--99\% chưa đủ xóa bỏ độ chi phối của các mẫu cực đoan này (đóng góp hóa học Chiều 2 vẫn ở mức 86,34--90,13\%). Kiểm tra bỏ từng mẫu một (\texttt{global\_rv\_leave\_one\_out.csv}) cũng xác nhận mẫu \texttt{\#177} làm giảm RV mạnh nhất (bỏ \texttt{\#177} làm RV tăng $+0{,}0142$).
+  \item \textbf{Kết luận bất biến trước phương pháp điền thiếu và lọc biến dị thường/tổng hợp:} Thay điền trung bình bằng điền trung vị giữ nguyên kết quả ($\mathrm{RV}=0{,}3543$, $\mathrm{RV}_2=0{,}3526$). Loại biến thị hiếu \texttt{overall} cùng biến gần trùng \texttt{barnyard} ($\mathrm{RV}=0{,}3566$), chỉ loại sáu biến tổng hợp \texttt{*\_all} ($\mathrm{RV}=0{,}3592$), hoặc loại đồng thời cả tám biến cảm quan này ($\mathrm{RV}=0{,}3630$, $\mathrm{RV}_2=0{,}3590$) đều giữ nguyên cấu trúc ba chiều đầu ($|\phi| \ge 0{,}986$) và không làm thay đổi bất kỳ kết luận chính nào.
+\end{enumerate}

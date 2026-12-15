@@ -14,8 +14,7 @@ init_project_dirs <- function(config_path = "config/project_config.yml") {
     "results/pca/tables", "results/pca/figures",
     "results/mfa/tables", "results/mfa/figures",
     "results/within_style_mfa/tables", "results/within_style_mfa/figures",
-    "results/permutation_sensitivity/tables", "results/permutation_sensitivity/figures",
-    "results/integrated"
+    "results/permutation_sensitivity/tables", "results/permutation_sensitivity/figures"
   )
 
   lapply(dirs, ensure_dir)

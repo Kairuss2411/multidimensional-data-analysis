@@ -1,0 +1,60 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath}
+\usepackage[section]{placeins}
+\usepackage[margin=2.4cm,headheight=20pt]{geometry}
+\usepackage{graphicx,booktabs,tabularx,longtable,array,fancyhdr}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+
+\definecolor{ReportBlue}{HTML}{13436D}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt plus 1fill}
+\renewcommand{\contentsname}{Mục lục}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\raisebox{-0.38\height}{\includegraphics[height=14pt]{Images/hcmut.png}}\hspace{0.5em}Trường Đại học Bách khoa -- ĐHQG TP.HCM}
+\fancyhead[R]{\small GK5037 -- Nhóm 7}
+\fancyfoot[R]{\small Trang \thepage}
+\hypersetup{pdftitle={Báo cáo bài tập lớn GK5037 - Nhóm 7},pdfauthor={Nhóm 7}}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{Intro/bia}
+\hypersetup{pageanchor=true}
+\input{Intro/tom-tat}
+\clearpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+\input{Contents/01-gioi-thieu}
+\input{Contents/02-tong-quan}
+\input{Contents/03-du-lieu}
+\input{Contents/04-phuong-phap}
+\input{Contents/05-ket-qua-mo-ta}
+\input{Contents/06-ket-qua-da-bien}
+\input{Contents/07-trong-phong-cach}
+\input{Contents/08-thao-luan}
+\input{Contents/09-ket-luan}
+\clearpage
+\input{Outro/tai-lieu-tham-khao}
+\input{Outro/phu-luc-a}
+\input{Outro/phu-luc-b}
+\input{Outro/phu-luc-c}
+\input{Outro/phu-luc-d}
+\input{Outro/phu-luc-e}
+\end{document}
