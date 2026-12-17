@@ -5,7 +5,6 @@ init_project_dirs <- function(config_path = "config/project_config.yml") {
   cfg <- read_project_config(config_path)
 
   dirs <- c(
-    cfg$paths$data_interim,
     cfg$paths$data_processed,
     cfg$paths$data_metadata,
     cfg$paths$logs,

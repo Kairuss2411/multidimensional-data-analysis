@@ -18,6 +18,7 @@ run_permutation_sensitivity <- function(config_path = "config/project_config.yml
   ensure_dir("results/permutation_sensitivity/tables")
   ensure_dir("results/permutation_sensitivity/figures")
 
+  # Đọc lại kết quả permutation và sensitivity từ module within-style để tổng hợp biểu đồ
   perm_file <- "results/within_style_mfa/tables/permutation_rv_distribution.csv"
   summary_file <- "results/within_style_mfa/tables/permutation_test_summary.csv"
   sens_file <- "results/within_style_mfa/tables/sensitivity_rv_scenarios.csv"
@@ -26,7 +27,6 @@ run_permutation_sensitivity <- function(config_path = "config/project_config.yml
   missing_inputs <- c(perm_file, summary_file, sens_file)
   missing_inputs <- missing_inputs[!file.exists(missing_inputs)]
   if (length(missing_inputs) > 0) {
-    # Fail loudly instead of writing a "blocked" status and exiting with 0.
     stop("Run within-style MFA first; missing: ", paste(missing_inputs, collapse = ", "))
   }
 

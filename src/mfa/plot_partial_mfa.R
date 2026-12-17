@@ -18,26 +18,21 @@ plot_partial_mfa <- function(mfa, chemical, sensory, beer_labels, seed, n_pcs, n
     ggplot2::geom_vline(xintercept = 0, colour = "grey75", linewidth = 0.35)
   )
 
-  # 1. Partial axes correlation circle: push labels of short near-origin PCs
-  # radially outward with crisp leader segments so zero text crosses arrows
-  # or sits on top of the origin.
   axes <- as.data.frame(mfa$partial.axes$coord[, 1:2])
   axes$group <- ifelse(endsWith(tolower(rownames(axes)), ".chemical"), "Hóa học", "Cảm quan")
   pc <- as.integer(sub("^Dim([0-9]+)\\..*$", "\\1", rownames(axes)))
   axes <- axes[pc <= n_pcs, , drop = FALSE]
   axes$label <- paste0("PC", pc[pc <= n_pcs], ifelse(axes$group == "Hóa học", " hóa học", " cảm quan"))
   axes$r <- sqrt(axes$Dim.1^2 + axes$Dim.2^2)
-  # Targeted outward nudges for short inner vectors to keep them clear of (0,0) and long arrows
   axes$nx <- ifelse(axes$r >= 0.5, 0.08 * axes$Dim.1, 0)
   axes$ny <- ifelse(axes$r >= 0.5, 0.08 * axes$Dim.2, 0)
+  # Đẩy nhãn các trục nằm gần gốc tọa độ ra ngoài để tránh chồng chữ
   inner <- axes$r < 0.5
   if (any(inner)) {
     ang <- atan2(axes$Dim.2[inner], axes$Dim.1[inner])
-    # Place inner labels around radius ~0.62 along their own angular direction
     target_r <- 0.62
     axes$nx[inner] <- target_r * cos(ang) - axes$Dim.1[inner]
     axes$ny[inner] <- target_r * sin(ang) - axes$Dim.2[inner]
-    # Separate near-vertical positive-y PCs cleanly left/right of PC1 chemical
     for (i in which(inner)) {
       if (axes$Dim.1[i] < 0 && axes$Dim.2[i] >= 0) {
         axes$nx[i] <- min(axes$nx[i], -0.45 - axes$Dim.1[i])
@@ -79,8 +74,6 @@ plot_partial_mfa <- function(mfa, chemical, sensory, beer_labels, seed, n_pcs, n
     ) +
     plot_theme
 
-  # 2. Partial individuals: two-panel layout (full view + zoomed bottom-left
-  # cluster) so #177 at y ~ 20 never crushes the dense 7-beer cluster.
   plane <- mfa$ind$contrib[, 1:2, drop = FALSE] %*% mfa$eig[1:2, 1]
   top <- head(order(as.vector(plane), decreasing = TRUE), n_individuals)
   scores <- mfa$ind$coord[top, 1:2, drop = FALSE]
@@ -91,6 +84,7 @@ plot_partial_mfa <- function(mfa, chemical, sensory, beer_labels, seed, n_pcs, n
     sens_x = sensory[top, 1], sens_y = sensory[top, 2],
     stringsAsFactors = FALSE
   )
+  # Tách 2 panel (toàn cảnh và zoom góc trái dưới) để mẫu cực đoan không đè cụm đông
   in_bl <- pairs$global_x < -1.0 & pairs$global_y < 3.5
   pan_full <- "A. Toàn bộ 15 sản phẩm đóng góp lớn nhất"
   pan_zoom <- "B. Phóng lớn cụm góc trái dưới (vùng khung nét đứt)"

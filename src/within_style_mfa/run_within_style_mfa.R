@@ -12,7 +12,6 @@ source("src/common/analysis_utils.R")
 source("src/common/plot_utils.R")
 source("src/within_style_mfa/within_style_helpers.R")
 source("src/within_style_mfa/plot_within_style.R")
-source("src/within_style_mfa/write_q2_summary.R")
 
 WS_TABLES <- "results/within_style_mfa/tables"
 WS_FIGURES <- "results/within_style_mfa/figures"
@@ -44,8 +43,7 @@ run_within_style_mfa <- function(config_path = "config/project_config.yml") {
   groups <- list(chemical = chem_vars, sensory = sens_vars)
   style <- inp$style
 
-  # Explicit dependency on Module 02 output: fail loudly if missing so the
-  # outlier sensitivity scenario can never silently drop zero beers.
+  # Lấy danh sách 6 mẫu ảnh hưởng lớn ở PC1 hóa học (từ bước PCA) để chạy sensitivity
   pca_infl_path <- "results/pca/tables/pca_chemical_influential_individuals.csv"
   if (!file.exists(pca_infl_path)) {
     stop("Missing required Module 02 output: ", pca_infl_path,
@@ -68,14 +66,12 @@ run_within_style_mfa <- function(config_path = "config/project_config.yml") {
     file.path(WS_TABLES, "within_style_variable_groups.csv")
   )
 
-  # ---- Q1 scale: Q1 data divided by Q1 SD, never re-standardized -----------
   q1_sd <- q1_scale_sd(inp$global_imputed)
   global_z <- to_q1_scale(inp$global_imputed, q1_sd)
   global_rv <- compute_rv_stats(global_z[, chem_vars, drop = FALSE], global_z[, sens_vars, drop = FALSE])
   global_rv2 <- rv2_value(global_z[, chem_vars, drop = FALSE], global_z[, sens_vars, drop = FALSE])
   q1_rv_mfa <- readr::read_csv("results/mfa/tables/mfa_rv_global.csv", show_col_types = FALSE)$rv_global[1]
 
-  # ---- Missing-data & style-size scenarios (all on the fixed Q1 scale) -----
   complete_rows <- stats::complete.cases(inp$raw)
   complete_style_sizes <- table(factor(style[complete_rows], levels = unique(style)))
   min_style_size <- cfg$analysis$sample_filters$min_samples_per_style
@@ -111,20 +107,17 @@ run_within_style_mfa <- function(config_path = "config/project_config.yml") {
     )
   }
 
-  # Each scenario uses its own isolated deterministic seed so adding/reordering
-  # scenarios cannot alter permutation draws of any other scenario.
   tests <- lapply(scenarios, function(sc) {
     rv_block_test(sc$z, chem_vars, sens_vars, sc$style, n_perm, seed = sc$seed)
   })
   base <- tests$q1_imputation
 
-  # ---- Within-style MFA on the baseline scenario ----------------------------
-  # type = "c": data are already on the Q1 scale; "s" would re-standardize.
   residual_z <- scenarios$q1_imputation$z
   inertia <- within_style_block_inertia(global_z, residual_z, style, groups)
   X <- as.data.frame(residual_z)
   cv <- chem_vars
   sv <- sens_vars
+  # Chạy MFA trên phần dư với type = "c" để giữ nguyên scale của Q1
   mfa_ws <- FactoMineR::MFA(
     X[, c(cv, sv)],
     group = c(length(cv), length(sv)),
@@ -138,10 +131,6 @@ run_within_style_mfa <- function(config_path = "config/project_config.yml") {
     stop(sprintf("MFA group RV (%.6f) differs from block RV (%.6f)", mfa_rv, base$rv))
   }
 
-  # ---- Individual contributions on within-style Dim 1 and Dim 2 -------------
-  # Export BOTH (a) top-10 contributors per residual axis with membership flag
-  # and (b) exact contributions of the 6 extreme chemical PC1 beers so reports
-  # never conflate the two distinct sets.
   ws_ind_contrib <- as.data.frame(mfa_ws$ind$contrib)
   id_chr <- as.character(inp$id)
   ws_infl <- dplyr::bind_rows(lapply(1:2, function(d) {
@@ -179,12 +168,12 @@ run_within_style_mfa <- function(config_path = "config/project_config.yml") {
   )
   readr::write_csv(chem_pc1_ws_tbl, file.path(WS_TABLES, "within_style_chem_pc1_influential_contrib.csv"))
 
-  # ---- Extended Q2 sensitivity (outliers, log1p, median impute, drop vars) ---
   keep_no_infl <- !(id_chr %in% infl_ids)
   drop_sens_all <- sens_vars[endsWith(sens_vars, all_suffix)]
   ws_congruence_rows <- list()
   base_var_coord5 <- mfa_ws$quanti.var$coord[, 1:5, drop = FALSE]
 
+  # Đánh giá các kịch bản sensitivity cần tính lại SD (bỏ 6 outlier, log1p, median impute, lọc biến cảm quan)
   eval_restandardized_scenario <- function(df_raw, style_vec, label, desc,
                                            impute_method = c("mean", "median", "log1p"),
                                            drop_sens = character(),
@@ -220,8 +209,6 @@ run_within_style_mfa <- function(config_path = "config/project_config.yml") {
       graph = FALSE
     )
     part_sub <- within_style_partial_results(mfa_sub, seq_len(nrow(z_ws)), style_vec, names(groups))
-    # Match scenario Q2 axes against baseline Q2 axes via Tucker's |phi|
-    # on shared variable loadings so rotated/reordered axes are never conflated.
     phi <- abs(tucker_congruence(base_var_coord5, mfa_sub$quanti.var$coord[, 1:5, drop = FALSE]))
     ws_congruence_rows[[length(ws_congruence_rows) + 1L]] <<- data.frame(
       scenario = label,
@@ -326,10 +313,7 @@ run_within_style_mfa <- function(config_path = "config/project_config.yml") {
   ws_congruence_tbl <- dplyr::bind_rows(ws_congruence_rows)
   readr::write_csv(ws_congruence_tbl, file.path(WS_TABLES, "within_style_sensitivity_axis_congruence.csv"))
 
-  # ---- Exploratory per-style RV for large styles (n >= per_style_min_n) ----
-  # Assign one fixed deterministic seed per style name so unchanged styles in
-  # the n=244 Q1-scale sensitivity run keep identical permutation p-values
-  # instead of drifting from a different seed offset.
+  # Cố định seed theo từng style để các nhóm không bị bỏ mẫu giữ nguyên p-value khi so sánh
   style_counts_full <- table(style)
   eligible_styles <- sort(names(style_counts_full)[style_counts_full >= per_style_min_n])
   style_seeds <- setNames(as.integer(base_seed + 1000L + seq_along(eligible_styles)), eligible_styles)
@@ -338,14 +322,10 @@ run_within_style_mfa <- function(config_path = "config/project_config.yml") {
     global_z, chem_vars, sens_vars, style,
     min_n = per_style_min_n, n_perm = n_perm, style_seeds = style_seeds
   )
-  # Sensitivity 1 (primary): same Q1 scale after removing only the PRE-SPECIFIED
-  # set of 6 chemical PC1 influential beers (infl_ids, identical to Q1/PCA).
   per_style_excl <- per_style_rv_tests(
     global_z[keep_no_infl, , drop = FALSE], chem_vars, sens_vars, style[keep_no_infl],
     min_n = per_style_min_n, n_perm = n_perm, style_seeds = style_seeds
   )
-  # Sensitivity 2 (scale check): same n=244 subset re-imputed & re-standardized
-  # on n=244 to check sensitivity of per-style RV (notably Stout/Porter) to scaling.
   df_244_imp <- dplyr::bind_cols(
     transform_then_impute(
       inp$raw[keep_no_infl, chem_vars, drop = FALSE], method = "mean",
@@ -376,7 +356,6 @@ run_within_style_mfa <- function(config_path = "config/project_config.yml") {
   per_style_tbl$p_value_holm_excl_pc1_restd <- per_style_restd$p_value_holm[m_rs]
   readr::write_csv(per_style_tbl, file.path(WS_TABLES, "within_style_rv_by_style.csv"))
 
-  # ---- Tables ---------------------------------------------------------------
   eig <- as.data.frame(mfa_ws$eig)
   names(eig) <- c("eigenvalue", "percent_variance", "cumulative_percent")
   eig <- cbind(dimension = seq_len(nrow(eig)), eig)
@@ -457,7 +436,6 @@ run_within_style_mfa <- function(config_path = "config/project_config.yml") {
   )
   readr::write_csv(sensitivity_tbl, file.path(WS_TABLES, "sensitivity_rv_scenarios.csv"))
 
-  # ---- Figures (explicit beer_id alignment & named columns) -----------------
   global_coord <- readr::read_csv(
     "results/mfa/tables/mfa_individual_coordinates.csv",
     show_col_types = FALSE,
@@ -486,38 +464,6 @@ run_within_style_mfa <- function(config_path = "config/project_config.yml") {
     ind_within = ind_coord,
     ind_global = ind_global_df,
     global_pct = global_pct
-  )
-
-  # ---- Q2 summary -----------------------------------------------------------
-  missing_by_block <- vapply(groups, function(vars) sum(is.na(inp$raw[, vars, drop = FALSE])), integer(1))
-  missing_by_style <- vapply(split(seq_along(style), style), function(rows) {
-    colSums(!is.na(inp$raw[rows, , drop = FALSE])) == 0L
-  }, logical(ncol(inp$raw)))
-  all_missing <- which(missing_by_style, arr.ind = TRUE)
-  missing_style_variables <- data.frame(
-    style = colnames(missing_by_style)[all_missing[, "col"]],
-    variable = names(inp$raw)[all_missing[, "row"]]
-  )
-  write_q2_summary(
-    path = file.path(WS_TABLES, "q2_summary.md"),
-    missing_by_block = missing_by_block,
-    missing_style_variables = missing_style_variables,
-    style_sizes = table(style),
-    complete_style_sizes = complete_style_sizes,
-    min_style_size = min_style_size,
-    rv_cmp = rv_cmp,
-    perm_summary = perm_summary,
-    sensitivity_tbl = sensitivity_tbl,
-    outliers_log_tbl = outliers_log_tbl,
-    ws_infl = ws_infl,
-    chem_pc1_ws_tbl = chem_pc1_ws_tbl,
-    per_style_tbl = per_style_tbl,
-    per_style_min_n = per_style_min_n,
-    eig = eig,
-    grp_contrib = grp_contrib,
-    var_contrib = var_contrib,
-    axis_agreement = partial$agreement,
-    inertia = inertia
   )
 
   invisible(mfa_ws)

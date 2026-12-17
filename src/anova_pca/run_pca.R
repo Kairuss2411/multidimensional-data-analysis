@@ -11,7 +11,6 @@ source("src/common/seed_utils.R")
 source("src/common/analysis_utils.R")
 source("src/anova_pca/pca_helpers.R")
 source("src/anova_pca/plot_pca.R")
-source("src/anova_pca/write_pca_summary.R")
 
 run_pca_blocks <- function(config_path = "config/project_config.yml") {
   cfg <- read_project_config(config_path)
@@ -25,8 +24,7 @@ run_pca_blocks <- function(config_path = "config/project_config.yml") {
   write_tbl <- function(x, name) readr::write_csv(x, file.path(tbl_dir, paste0(name, ".csv")))
 
   run_one <- function(block) {
-    # Seed per block so each block's parallel analysis does not depend on the
-    # order in which blocks are run.
+    # Reset seed cho mỗi block để parallel analysis không phụ thuộc thứ tự chạy
     set_reproducible_seed(cfg$analysis$random_seed)
     inp <- load_pca_block(cfg, block)
     pca <- fit_pca(inp$X, cfg_pca$ncp)
@@ -83,7 +81,5 @@ run_pca_blocks <- function(config_path = "config/project_config.yml") {
   write_tbl(cross, "pca_cross_block_score_correlation")
   save_pca_fig("pca_cross_block_score_correlation", plot_pca_cross_block(cross), 8, 6.5)
 
-  write_pca_summary(file.path(tbl_dir, "pca_summary.md"), res, retention, sensitivity, cross,
-                    c(cfg_pca, list(min_style_size = cfg$analysis$anova$min_style_size)))
   invisible(res)
 }

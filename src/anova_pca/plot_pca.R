@@ -1,10 +1,3 @@
-# Figures for the block-wise PCA (member 2, task 3.8). Each figure answers
-# one question and is saved as PNG + PDF.
-#
-# All labels are Vietnamese (the report is in Vietnamese) with decimal commas.
-# Text is drawn with showtext so the diacritics survive in both PNG and PDF:
-# the default pdf() device cannot encode characters such as U+1EC5.
-
 suppressPackageStartupMessages({
   library(ggplot2)
   library(dplyr)
@@ -29,7 +22,6 @@ source("src/common/plot_utils.R")
 
 save_pca_fig <- function(name, p, width, height) save_vi_fig("results/pca/figures", name, p, width, height)
 
-# Number formatting with a decimal comma.
 vn <- function(x, digits = 2) formatC(x, format = "f", digits = digits, decimal.mark = ",")
 vn_axis <- scales::label_number(decimal.mark = ",", big.mark = ".", style_negative = "minus")
 
@@ -54,14 +46,11 @@ theme_pca <- function(base_size = 13) {
 
 axis_label <- function(eig, d) sprintf("Trục %d (%s%%)", d, vn(eig$`percentage of variance`[d], 1))
 
-# 1. How many axes carry structure? -----------------------------------------
 plot_pca_scree <- function(eig, block, retention, quantile_p, n_interpret, n_show = 15) {
   d <- head(eig, n_show)
   col <- PCA_COL[[block]]
   y_top <- max(d$eigenvalue) * 1.13
   ggplot(d, aes(x = component)) +
-    # Components interpreted in the report, marked separately from the
-    # parallel-analysis colouring of the bars.
     annotate("rect", xmin = 0.5, xmax = n_interpret + 0.5, ymin = 0, ymax = y_top,
              fill = col, alpha = 0.07) +
     annotate("text", x = 0.6, y = y_top, hjust = 0, vjust = 1.4, size = 3.6, fontface = "bold",
@@ -93,14 +82,12 @@ plot_pca_scree <- function(eig, block, retention, quantile_p, n_interpret, n_sho
     theme(panel.grid.major.x = element_blank())
 }
 
-# 2. Which variables define Dim 1 and Dim 2? (correlation circle) ----------
 plot_pca_variables <- function(var_long, eig, block, top_n, dims = c(1, 2)) {
   wide <- var_long %>%
     filter(dimension %in% dims) %>%
     select(variable, dimension, loading, contrib_pct) %>%
     tidyr::pivot_wider(names_from = dimension, values_from = c(loading, contrib_pct))
   names(wide) <- c("variable", "x", "y", "cx", "cy")
-  # Contribution to the plane, weighted by axis eigenvalue.
   ev <- eig$eigenvalue[dims]
   wide$c_plane <- (wide$cx * ev[1] + wide$cy * ev[2]) / sum(ev)
   wide$top <- rank(-wide$c_plane, ties.method = "first") <= top_n
@@ -130,7 +117,6 @@ plot_pca_variables <- function(var_long, eig, block, top_n, dims = c(1, 2)) {
     theme_pca()
 }
 
-# 3. Top contributing variables per axis ------------------------------------
 plot_pca_top_contrib <- function(var_long, block, top_n, n_dims = 3) {
   d <- var_long %>%
     filter(dimension <= n_dims, rank <= top_n) %>%
@@ -160,13 +146,11 @@ plot_pca_top_contrib <- function(var_long, block, top_n, n_dims = 3) {
     theme(panel.grid.major.y = element_blank())
 }
 
-# Order bars within each facet without extra packages.
 tidytext_reorder <- function(x, by, within) {
   key <- paste(x, within, sep = "___")
   stats::reorder(key, by)
 }
 
-# 4. Where do beers and styles sit on Dim 1-2? ------------------------------
 plot_pca_individuals <- function(ind, centroids, influential, eig, block, eta2, min_style_size) {
   col <- PCA_COL[[block]]
   centroids <- centroids %>%
@@ -197,7 +181,6 @@ plot_pca_individuals <- function(ind, centroids, influential, eig, block, eta2, 
     theme_pca()
 }
 
-# 5. Biplot: individuals and leading variables together ---------------------
 plot_pca_biplot <- function(pca, eig, block, var_long, top_n) {
   col <- PCA_COL[[block]]
   ind <- data.frame(Dim.1 = pca$ind$coord[, 1], Dim.2 = pca$ind$coord[, 2])
@@ -209,8 +192,6 @@ plot_pca_biplot <- function(pca, eig, block, var_long, top_n) {
   ev <- eig$eigenvalue[1:2]
   wide$c_plane <- (wide$cx * ev[1] + wide$cy * ev[2]) / sum(ev)
   top <- wide %>% filter(rank(-c_plane, ties.method = "first") <= top_n)
-  # Stretch loadings uniformly so arrows are legible while keeping true 1:1
-  # angular geometry via coord_equal().
   mult <- 0.8 * min(diff(range(ind$Dim.1)), diff(range(ind$Dim.2))) / 2
   top <- top %>%
     mutate(
@@ -250,7 +231,6 @@ plot_pca_biplot <- function(pca, eig, block, var_long, top_n) {
     theme_pca()
 }
 
-# 6. Do chemical and sensory axes line up? ---------------------------------
 plot_pca_cross_block <- function(cross) {
   d <- cross %>%
     mutate(chem = factor(sprintf("Hóa học – trục %d", chemical_dim),

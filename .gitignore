@@ -1,4 +1,3 @@
-# R / renv
 .Rproj.user/
 .Rhistory
 .RData
@@ -6,24 +5,16 @@
 renv/library/
 renv/staging/
 
-# Python
-__pycache__/
-*.pyc
-.venv/
-
-# OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
 
-# Logs and temporary outputs
 logs/*.log
 logs/*.txt
 results/**/tmp/
 Rplots.pdf
 *.zip
 
-# LaTeX build artifacts
 baocao/*.aux
 baocao/*.log
 baocao/*.out
@@ -33,8 +24,3 @@ baocao/*.fdb_latexmk
 baocao/Contents/*.aux
 baocao/Intro/*.aux
 baocao/Outro/*.aux
-
-# Keep folder structure but ignore generated outputs (uncomment if needed)
-# results/**/tables/*.csv
-# results/**/figures/*.png
-# results/**/figures/*.pdf

@@ -1,22 +1,9 @@
-# Computation helpers for the block-wise PCA (member 2, tasks 3.5-3.7).
-#
-# Design choices (see results/pca/tables/pca_summary.md):
-# - Same 250 beers and the same 70 chemical / 50 sensory variables as the
-#   global MFA (Q1). Identifier columns (`beer`, `beer_id`) are excluded even
-#   though they are numeric.
-# - Missing values filled with the global variable mean, as in Q1.
-# - Standardized PCA (scale.unit = TRUE): the variables have very different
-#   units, so each one gets unit variance.
-# - Number of axes judged by three criteria: Kaiser (eigenvalue > 1), broken
-#   stick and Horn's parallel analysis (column-wise permutations).
-
 suppressPackageStartupMessages({
   library(readr)
   library(dplyr)
   library(FactoMineR)
 })
 
-# Load one block as a numeric matrix with beer IDs as row names.
 load_pca_block <- function(cfg, block) {
   processed <- cfg$paths$data_processed
   id_cols <- unlist(cfg$input$id_columns)
@@ -45,9 +32,7 @@ fit_pca <- function(X, ncp, ind_sup = NULL) {
   FactoMineR::PCA(X, scale.unit = TRUE, ncp = min(ncp, ncol(X)), ind.sup = ind_sup, graph = FALSE)
 }
 
-# Eigenvalues of the correlation matrix after permuting every column
-# independently: the eigenvalues expected when variables are unrelated but keep
-# their own (often skewed) distributions.
+# Horn parallel analysis: hoán vị độc lập từng cột để lấy ngưỡng eigenvalue ngẫu nhiên
 parallel_analysis <- function(X, n_iter, quantile_p) {
   X <- as.matrix(X)
   sims <- replicate(n_iter, {
@@ -61,22 +46,16 @@ parallel_analysis <- function(X, n_iter, quantile_p) {
   )
 }
 
-# Expected eigenvalue of component k under the broken-stick model, on the
-# eigenvalue scale (sum = number of variables).
 broken_stick <- function(p) {
   vapply(seq_len(p), function(k) sum(1 / (k:p)), numeric(1))
 }
 
-# Leading run of TRUE values: number of axes retained by a sequential rule.
 n_leading_true <- function(x) {
   if (!x[1]) return(0L)
   first_false <- which(!x)
   if (length(first_false) == 0) length(x) else first_false[1] - 1L
 }
 
-# Full eigenvalue table. FactoMineR keeps only `ncp` eigenvalues when ncp is
-# set, so the spectrum is taken from the correlation matrix itself; the leading
-# values equal pca$eig.
 eigen_table <- function(X, pca, pa) {
   ev <- eigen(stats::cor(as.matrix(X)), symmetric = TRUE, only.values = TRUE)$values
   k <- nrow(pca$eig)
@@ -115,8 +94,6 @@ retention_row <- function(block, eig, n_vars, n_obs, n_missing) {
   )
 }
 
-# Long table of loadings (correlation of each variable with each axis),
-# squared cosines and contributions.
 variable_long_table <- function(pca, n_dims) {
   dims <- seq_len(min(n_dims, ncol(pca$var$coord)))
   dplyr::bind_rows(lapply(dims, function(d) {
@@ -147,7 +124,6 @@ individual_table <- function(pca, id, style) {
   cbind(beer_id = id, style = style, coord, contrib, row.names = NULL)
 }
 
-# Share of each axis's score variance explained by style (one-way ANOVA eta^2).
 style_eta2_table <- function(pca, style, n_dims) {
   dims <- seq_len(min(n_dims, ncol(pca$ind$coord)))
   dplyr::bind_rows(lapply(dims, function(d) {
@@ -164,8 +140,6 @@ style_eta2_table <- function(pca, style, n_dims) {
   }))
 }
 
-# Style means and medians of the scores. Means of small styles can be driven
-# by a single beer, so medians and a small-style flag are kept alongside.
 style_centroid_table <- function(pca, style, n_dims, min_style_size) {
   dims <- seq_len(min(n_dims, ncol(pca$ind$coord)))
   coord <- as.data.frame(pca$ind$coord[, dims, drop = FALSE])
@@ -179,14 +153,11 @@ style_centroid_table <- function(pca, style, n_dims, min_style_size) {
     arrange(desc(n_beers), style)
 }
 
-# Pairs of variables that are nearly the same measurement (|r| >= threshold);
-# proposal 5.1 asks to check redundancy by definition before interpreting axes.
+# Liệt kê các cặp biến cùng khối gần trùng lặp (|r| >= threshold)
 redundant_pairs <- function(X, threshold) {
   r <- stats::cor(X)
   idx <- which(abs(r) >= threshold & upper.tri(r), arr.ind = TRUE)
   out <- data.frame(variable_1 = rownames(r)[idx[, 1]], variable_2 = colnames(r)[idx[, 2]], pearson_r = r[idx])
-  # Spearman shows whether a high Pearson r is a shared trend or is created by
-  # a few extreme beers.
   out$spearman_rho <- vapply(seq_len(nrow(out)), function(i) {
     stats::cor(X[[out$variable_1[i]]], X[[out$variable_2[i]]], method = "spearman")
   }, numeric(1))
@@ -206,7 +177,6 @@ influential_table <- function(pca, id, style, threshold_pct, n_dims = 2) {
     arrange(dimension, desc(contrib_pct))
 }
 
-# Pearson correlations between the PC scores of two blocks (same beers).
 cross_block_correlation <- function(pca_a, pca_b, n_dims) {
   d <- seq_len(min(n_dims, ncol(pca_a$ind$coord), ncol(pca_b$ind$coord)))
   r <- stats::cor(pca_a$ind$coord[, d], pca_b$ind$coord[, d])
@@ -214,20 +184,11 @@ cross_block_correlation <- function(pca_a, pca_b, n_dims) {
     mutate(pearson_r = r[cbind(chemical_dim, sensory_dim)])
 }
 
-# Variables eligible for the log sensitivity check (proposal 5.1: log only
-# where the value range and metadata justify it): non-negative, right-skewed
-# beyond `log_min_skewness`, and not already on a log scale (`log_exclude`).
 log_eligible <- function(X, cfg_pca) {
   log_eligible_vars(X, min_skewness = cfg_pca$log_min_skewness, exclude = cfg_pca$log_exclude)
 }
 
-# Re-fit a block PCA under alternative choices and compare its axes with the
-# baseline. Axis similarity is |phi|, Tucker's congruence coefficient between
-# loading vectors (the sign of an axis is arbitrary). Axes can swap order when
-# influential beers are removed, so each baseline axis is matched to the most
-# congruent of the first `ncp` re-fitted axes; the same-numbered |phi| is kept
-# as well. When beers become supplementary, missing cells are re-imputed with
-# the means of the active beers only (as in the MFA modules).
+# Chạy sensitivity: đẩy mẫu ảnh hưởng lớn sang supplementary hoặc log1p trên dữ liệu raw
 sensitivity_scenarios <- function(inp, baseline, cfg_pca, influential) {
   ncp <- cfg_pca$ncp
   n_dims <- cfg_pca$sensitivity_dims
@@ -265,6 +226,7 @@ sensitivity_scenarios <- function(inp, baseline, cfg_pca, influential) {
   dplyr::bind_rows(lapply(names(scenarios), function(nm) {
     s <- scenarios[[nm]]
     fit <- fit_pca(s$X, ncp, ind_sup = s$ind_sup)
+    # Ghép trục bằng Tucker congruence |phi| phòng trường hợp thứ tự trục bị xoay
     r <- abs(tucker_congruence(baseline$var$coord, fit$var$coord))
     dplyr::bind_rows(lapply(seq_len(n_dims), function(d) {
       m <- which.max(r[d, ])

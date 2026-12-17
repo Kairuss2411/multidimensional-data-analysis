@@ -1,4 +1,4 @@
-# Copy all pipeline figures used in baocao/ so the LaTeX report stays 100% in sync with R outputs.
+# Chép 18 hình dùng trong báo cáo từ results/ sang baocao/Images/
 sync_report_figures <- function(target_dir = "baocao/Images") {
   if (!dir.exists(target_dir)) return(invisible(FALSE))
 

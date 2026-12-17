@@ -33,7 +33,6 @@ build_master_dataset <- function(config_path = "config/project_config.yml") {
     stop("Required key/style columns missing from one of the input sheets.")
   }
 
-  # Strict data quality checks before joining
   chem_dup <- sum(duplicated(chem[[id_col]]))
   sens_dup <- sum(duplicated(sens[[id_col]]))
 
@@ -53,7 +52,7 @@ build_master_dataset <- function(config_path = "config/project_config.yml") {
     stop("Chemical and sensory sheets do not contain the same set of beer_id keys.")
   }
 
-  # Align sensory rows to chemical order and verify 1-to-1 metadata agreement
+  # Căn chỉnh thứ tự beer_id giữa 2 sheet và kiểm tra nhãn style khớp 1-1
   sens_aligned <- sens[match(chem[[id_col]], sens[[id_col]]), , drop = FALSE]
   if (!identical(as.character(chem[[style_col]]), as.character(sens_aligned[[style_col]]))) {
     stop("Style labels disagree between chemical and sensory sheets for at least one beer_id.")
@@ -64,7 +63,6 @@ build_master_dataset <- function(config_path = "config/project_config.yml") {
     }
   }
 
-  # Verify every non-key column parsed cleanly as numeric (no string 'NA' left)
   chem_feature_cols <- setdiff(names(chem), key_cols)
   sens_feature_cols <- setdiff(names(sens_aligned), key_cols)
   non_num_chem <- chem_feature_cols[!vapply(chem[chem_feature_cols], is.numeric, logical(1))]
@@ -81,7 +79,6 @@ build_master_dataset <- function(config_path = "config/project_config.yml") {
     stop("Overlapping active variable names between chemical and sensory blocks.")
   }
 
-  # Build clean canonical master dataset (no duplicated _chem/_sens metadata columns)
   master <- dplyr::bind_cols(
     chem[, key_cols, drop = FALSE],
     chem[, chem_feature_cols, drop = FALSE],
@@ -89,13 +86,11 @@ build_master_dataset <- function(config_path = "config/project_config.yml") {
   )
   readr::write_csv(master, file.path(processed_dir, "master_dataset.csv"))
 
-  # Export aligned blocks and style metadata
   style_out <- master %>% select(all_of(c(id_col, style_col)))
   readr::write_csv(chem, file.path(processed_dir, "chemical_block.csv"))
   readr::write_csv(sens_aligned, file.path(processed_dir, "sensory_block.csv"))
   readr::write_csv(style_out, file.path(processed_dir, "style_metadata.csv"))
 
-  # QC metadata across all active variables (excluding IDs and style)
   active_num_names <- c(chem_feature_cols, sens_feature_cols)
 
   missing_tbl <- data.frame(
@@ -120,7 +115,7 @@ build_master_dataset <- function(config_path = "config/project_config.yml") {
   )
   readr::write_csv(outlier_tbl, file.path(metadata_dir, "outlier_iqr_counts.csv"))
 
-  # Explicit physical-range QC for chemical block (calibrated concentrations/indices < 0)
+  # Ghi nhận các ô hiệu chuẩn bị âm ở khối hóa học (vẫn giữ nguyên giá trị gốc)
   chem_neg_rows <- lapply(chem_feature_cols, function(v) {
     idx <- which(!is.na(master[[v]]) & master[[v]] < 0)
     if (length(idx) == 0L) return(NULL)
@@ -142,7 +137,7 @@ build_master_dataset <- function(config_path = "config/project_config.yml") {
   }
   readr::write_csv(chem_neg_tbl, file.path(metadata_dir, "chemical_negative_values.csv"))
 
-  # Global-mean imputation and baseline scaling reference across all 120 active variables
+  # Điền thiếu bằng mean toàn mẫu và lưu mean/sd làm mốc chuẩn hóa chung
   merged_num <- master %>% select(all_of(active_num_names))
   merged_num_imputed <- mean_impute_df(merged_num)
 

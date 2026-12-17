@@ -1,11 +1,8 @@
-# Generate baocao/Outro/phu-luc-a.tex directly from descriptive_by_block.csv
-# including Min and Max columns so calibrated negative values and extreme maxima
-# are fully transparent and guaranteed to match the pipeline CSV.
-
 suppressPackageStartupMessages({
   library(readr)
 })
 
+# Xuất bảng LaTeX Phụ lục A từ descriptive_by_block.csv
 generate_appendix_a <- function(
     in_csv = "results/preprocessing_eda/tables/descriptive_by_block.csv",
     out_tex = "baocao/Outro/phu-luc-a.tex") {
@@ -90,8 +87,6 @@ generate_appendix_a <- function(
 
   out <- c(
     "\\section*{Phụ lục A. Thống kê toàn bộ biến}\\addcontentsline{toc}{section}{Phụ lục A. Thống kê toàn bộ biến}",
-    "",
-    "% Tệp này được sinh tự động từ results/preprocessing_eda/tables/descriptive_by_block.csv qua scripts/99_pipeline/generate_appendix_a.R.",
     "",
     emit_block(chem, "A.1", "Khối hóa học", list(c(1, 24), c(25, 48), c(49, 70)), is_chemical = TRUE),
     emit_block(sens, "A.2", "Khối cảm quan", list(c(1, 25), c(26, 50)), is_chemical = FALSE)

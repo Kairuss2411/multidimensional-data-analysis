@@ -11,7 +11,6 @@ source("src/common/analysis_utils.R")
 source("src/anova_pca/anova_helpers.R")
 source("src/anova_pca/plot_pca.R")
 source("src/anova_pca/plot_anova.R")
-source("src/anova_pca/write_anova_summary.R")
 
 run_anova_welch <- function(config_path = "config/project_config.yml") {
   cfg <- read_project_config(config_path)
@@ -43,17 +42,16 @@ run_anova_welch <- function(config_path = "config/project_config.yml") {
                         boot_seed = b_seed)
     })), method)
   }
-  # Run SD-ratio simulation first with the primary project seed so its null
-  # draws stay completely decoupled from bootstrap CIs.
+  # Chạy mô phỏng SD ratio trước bằng seed gốc để tách biệt với vòng bootstrap
   set_reproducible_seed(cfg$analysis$random_seed)
   ratio_null <- sd_ratio_null(as.integer(table(d$style)), cfg_a$n_sd_ratio_sim)
 
   tests <- run_tests(d, run_boot = TRUE)
-  # Cohen's 0.01/0.06/0.14 benchmarks are defined on the variance-explained
-  # scale (classic omega^2 / eta^2), not on Welch's variance-weighted omega^2.
+  # Gán nhãn mức độ ảnh hưởng theo ngưỡng Cohen trên omega^2 cổ điển
   tests$effect_size_label <- as.character(effect_label(tests$omega2_anova))
   tests$sd_ratio_null_p_exceed <- vapply(tests$sd_ratio, function(x) mean(ratio_null >= x), numeric(1))
 
+  # Chạy lại sensitivity trên đủ 22 style (gồm cả Brut và Faro < 5 mẫu)
   sens <- run_tests(d_all, run_boot = FALSE)
   sens_cmp <- data.frame(
     variable = tests$variable,
@@ -94,8 +92,5 @@ run_anova_welch <- function(config_path = "config/project_config.yml") {
   save_anova_fig("anova_residual_qq", plot_anova_qq(resid, tests, labels), 14, 4.8)
   save_anova_fig("anova_effect_sizes", plot_anova_effects(tests, labels), 14, 4.5)
 
-  write_anova_summary(file.path(tbl_dir, "anova_summary.md"), tests, sens_cmp, normality_tbl, excluded, desc, labels, cfg_a, method,
-                      list(p_ratio_gt2 = mean(ratio_null > 2), median_ratio = stats::median(ratio_null),
-                           style_sizes = as.integer(table(d$style))))
   invisible(tests)
 }

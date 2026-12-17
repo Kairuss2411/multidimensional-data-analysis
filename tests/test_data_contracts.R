@@ -29,7 +29,7 @@ run_data_contract_tests <- function(config_path = "config/project_config.yml") {
     stop("Missing required processed/metadata files:\n", paste(missing, collapse = "\n"))
   }
 
-  # ---- Module 01 contracts: all 120 active vars preserved, 69 missing cells, no ID leaks ----
+  # Kiểm tra dữ liệu sau tiền xử lý: đủ 120 biến, 69 ô thiếu, 3 giá trị âm ở khối hóa học
   dict <- readr::read_csv(file.path(cfg$paths$data_metadata, "variable_dictionary_analysis.csv"), show_col_types = FALSE)
   if (nrow(dict) != 120L || sum(dict$block == "chemical") != 70L || sum(dict$block == "sensory") != 50L) {
     stop(sprintf("variable_dictionary_analysis.csv must list 70 chemical + 50 sensory = 120 vars, found %d", nrow(dict)))
@@ -74,7 +74,6 @@ run_data_contract_tests <- function(config_path = "config/project_config.yml") {
     stop("baseline_scaling_reference.csv variables differ from the 120 active variables")
   }
 
-  # ---- EDA contracts: no ID columns in descriptive summaries ----
   eda_sum <- readr::read_csv("results/preprocessing_eda/tables/eda_numeric_summary.csv", show_col_types = FALSE)
   eda_desc <- readr::read_csv("results/preprocessing_eda/tables/descriptive_by_block.csv", show_col_types = FALSE)
   if (nrow(eda_sum) != 120L || any(eda_sum$variable %in% c(id_cols, "beer_chem", "beer_sens"))) {
@@ -88,7 +87,7 @@ run_data_contract_tests <- function(config_path = "config/project_config.yml") {
     stop("Renamed mean-|r| correlation heatmap figures are missing")
   }
 
-  # ---- MFA output schema contracts: explicit identifier columns ----
+  # Kiểm tra bảng đầu ra MFA, kịch bản sensitivity Q1 và độ ổn định HCPC
   mfa_eig <- readr::read_csv("results/mfa/tables/mfa_eigenvalues.csv", show_col_types = FALSE)
   mfa_grp <- readr::read_csv("results/mfa/tables/mfa_group_contribution.csv", show_col_types = FALSE)
   mfa_var <- readr::read_csv("results/mfa/tables/mfa_variable_contribution.csv", show_col_types = FALSE)
@@ -143,7 +142,7 @@ run_data_contract_tests <- function(config_path = "config/project_config.yml") {
     stop("5-beer HCPC cluster style list should not be truncated")
   }
 
-  # ---- RV result contracts: consistent Q1/Q2 scale, permutation p-value exact ----
+  # Đối chiếu RV toàn cục giữa Q1 và Q2 trên cùng thang đo + kiểm định permutation
   rv_global_file <- "results/mfa/tables/mfa_rv_global.csv"
   perm_dist_file <- "results/within_style_mfa/tables/permutation_rv_distribution.csv"
   perm_summary_file <- "results/within_style_mfa/tables/permutation_test_summary.csv"
@@ -233,15 +232,12 @@ run_data_contract_tests <- function(config_path = "config/project_config.yml") {
     ))
   }
 
-  # Within-style MFA must use exactly the variables of the global MFA.
   ws_groups <- readr::read_csv("results/within_style_mfa/tables/within_style_variable_groups.csv", show_col_types = FALSE)
   global_vars <- readr::read_csv("results/mfa/tables/mfa_baseline_scaling_reference.csv", show_col_types = FALSE)$variable
   if (!identical(ws_groups$variable, global_vars)) {
     stop("Within-style variable set/order differs from the global MFA")
   }
 
-  # Within-style RV must be on the Q1 scale: Q1 data divided by Q1 SD, then
-  # style-centered, without re-standardization (proposal section 5.2).
   analysis <- readr::read_csv(file.path(cfg$paths$data_processed, "mfa_analysis_dataset.csv"), show_col_types = FALSE)
   z <- sweep(as.matrix(analysis[, ws_groups$variable]), 2, apply(analysis[, ws_groups$variable], 2, stats::sd), "/")
   style <- as.character(analysis[[style_col]])
@@ -260,7 +256,6 @@ run_data_contract_tests <- function(config_path = "config/project_config.yml") {
     ))
   }
 
-  # Reconstruct residual inertia and verify agreement by matching the two sets of beer scores by ID.
   ws_tables <- "results/within_style_mfa/tables"
   inertia <- readr::read_csv(file.path(ws_tables, "within_style_block_inertia.csv"), show_col_types = FALSE)
   groups <- list(chemical = chem, sensory = sens)
@@ -304,8 +299,7 @@ run_data_contract_tests <- function(config_path = "config/project_config.yml") {
     stop("Within-style axis agreement does not match the paired partial scores")
   }
 
-  # Block PCA must use exactly the global-MFA variables of its block (no ID
-  # columns), and its eigenvalues must be the full correlation spectrum.
+  # Kiểm tra PCA từng khối khớp biến và trị riêng đầu tiên với MFA$separate.analyses
   pca_tables <- "results/pca/tables"
   for (block in names(groups)) {
     loadings <- readr::read_csv(file.path(pca_tables, sprintf("pca_%s_variable_loadings.csv", block)), show_col_types = FALSE)
@@ -337,8 +331,6 @@ run_data_contract_tests <- function(config_path = "config/project_config.yml") {
     }
   }
 
-  # Verify MFA separate.analyses leading eigenvalues match block PCA lambda_1
-  # exactly (type = c("s", "s") avoids the (n-1)/n discrepancy).
   mfa_fit <- readRDS("results/mfa/fit.rds")
   pca_chem_eig1 <- readr::read_csv(file.path(pca_tables, "pca_chemical_eigenvalues.csv"), show_col_types = FALSE)$eigenvalue[1]
   pca_sens_eig1 <- readr::read_csv(file.path(pca_tables, "pca_sensory_eigenvalues.csv"), show_col_types = FALSE)$eigenvalue[1]
@@ -347,9 +339,7 @@ run_data_contract_tests <- function(config_path = "config/project_config.yml") {
     stop("MFA$separate.analyses leading eigenvalues do not match block PCA lambda_1")
   }
 
-  # ANOVA must test exactly the pre-specified indicators on raw values, in
-  # styles above the minimum size, and the reported Welch/Holm results must be
-  # reproducible from master_dataset.csv.
+  # Tính lại ANOVA/Welch/Holm từ master_dataset.csv để đảm bảo khớp bảng kết quả
   cfg_a <- cfg$analysis$anova
   anova_tbl <- readr::read_csv("results/anova_welch/tables/anova_welch_summary.csv", show_col_types = FALSE)
   if (!identical(anova_tbl$variable, names(cfg_a$variables))) {
@@ -414,7 +404,6 @@ run_data_contract_tests <- function(config_path = "config/project_config.yml") {
     stop("Holm-adjusted ANOVA / Kruskal-Wallis p-values are wrong")
   }
 
-  # A two-row informative stratum yields tied RVs for every valid permutation.
   source("src/common/analysis_utils.R")
   source("src/within_style_mfa/within_style_helpers.R")
   set.seed(2L)

@@ -1,6 +1,3 @@
-# Figures for the within-style MFA (Q2). All labels are Vietnamese with decimal
-# commas and rendered via save_vi_fig() so PNG/PDF stay consistent with report.
-
 suppressPackageStartupMessages({
   library(ggplot2)
   library(dplyr)
@@ -52,7 +49,6 @@ fmt_p_label <- function(p, n_perm) {
   }
 }
 
-# 1. RV before vs after removing style -------------------------------------
 plot_ws_rv_comparison <- function(rv_cmp, perm_summary) {
   d <- data.frame(
     label = factor(
@@ -84,7 +80,6 @@ plot_ws_rv_comparison <- function(rv_cmp, perm_summary) {
     theme(panel.grid.major.y = element_blank())
 }
 
-# 2. Observed RV against the permutation null ------------------------------
 plot_ws_permutation <- function(rv_perm, perm_summary) {
   obs <- perm_summary$rv_observed_within
   ggplot(data.frame(rv = rv_perm), aes(x = rv)) +
@@ -110,7 +105,6 @@ plot_ws_permutation <- function(rv_perm, perm_summary) {
     theme_ws()
 }
 
-# 3. Beer map before vs after style-centering -------------------------------
 plot_ws_style_removed <- function(ind_global, ind_within, global_pct, within_pct, n_highlight = 3) {
   top <- names(sort(table(ind_within$style), decreasing = TRUE))[seq_len(n_highlight)]
   other_lbl <- "Các chủng loại khác"
@@ -173,7 +167,6 @@ plot_ws_style_removed <- function(ind_global, ind_within, global_pct, within_pct
     theme_ws()
 }
 
-# 4. Scree ---------------------------------------------------------------
 plot_ws_scree <- function(eig, k = 10) {
   d <- head(eig, k)
   ggplot(d, aes(x = factor(dimension), y = percent_variance)) +
@@ -189,7 +182,6 @@ plot_ws_scree <- function(eig, k = 10) {
     theme(panel.grid.major.x = element_blank())
 }
 
-# 5. Group contribution per dimension -------------------------------------
 plot_ws_group_contribution <- function(grp_contrib, k = 5) {
   dims <- paste0("Dim.", seq_len(k))
   dims <- intersect(dims, names(grp_contrib))
@@ -214,7 +206,6 @@ plot_ws_group_contribution <- function(grp_contrib, k = 5) {
     theme(panel.grid.major.x = element_blank())
 }
 
-# 6. Top variables on Dim1 and Dim2 ---------------------------------------
 plot_ws_top_variables <- function(var_contrib, k = 10) {
   d <- do.call(rbind, lapply(c("Dim.1", "Dim.2"), function(dc) {
     v <- var_contrib[order(-var_contrib[[dc]]), ][seq_len(k), ]
@@ -242,7 +233,6 @@ plot_ws_top_variables <- function(var_contrib, k = 10) {
     theme(panel.grid.major.y = element_blank())
 }
 
-# 7. Sensitivity -----------------------------------------------------------
 plot_ws_sensitivity <- function(sensitivity_tbl, rv_cmp) {
   lab <- c(
     q1_imputation = "Điền trung bình toàn mẫu (Q1, chính)",
@@ -276,7 +266,6 @@ plot_ws_sensitivity <- function(sensitivity_tbl, rv_cmp) {
     theme(panel.grid.major.y = element_blank())
 }
 
-# 8. Axis agreement --------------------------------------------------------
 plot_ws_axis_agreement <- function(axis_agreement) {
   y_min <- min(0, floor(min(axis_agreement$pearson_r) * 10) / 10 - 0.05)
   y_max <- max(0.55, ceiling(max(axis_agreement$pearson_r) * 10) / 10 + 0.08)

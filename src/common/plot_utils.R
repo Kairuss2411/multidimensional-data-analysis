@@ -1,7 +1,6 @@
-# Font family registered with showtext by setup_vi_font().
 VI_FONT <- "vi_font"
 
-# Register the first installed family from config analysis.figures.font_candidates.
+# Nạp font hệ thống qua showtext để xuất PNG/PDF không bị lỗi dấu tiếng Việt
 setup_vi_font <- function(candidates) {
   files <- sysfonts::font_files()
   for (fam in candidates) {
@@ -16,8 +15,6 @@ setup_vi_font <- function(candidates) {
   stop("None of the fonts in analysis.figures.font_candidates is installed: ", paste(candidates, collapse = ", "))
 }
 
-# Save PNG + PDF with showtext active only for these two devices, so other
-# members' figures in the same R session are not affected.
 save_vi_fig <- function(out_dir, name, p, width, height, dpi = 300) {
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
   showtext::showtext_auto(TRUE)
@@ -27,6 +24,7 @@ save_vi_fig <- function(out_dir, name, p, width, height, dpi = 300) {
   }, add = TRUE)
   showtext::showtext_opts(dpi = dpi)
   ggplot2::ggsave(file.path(out_dir, paste0(name, ".png")), p, width = width, height = height, dpi = dpi)
+  # Reset dpi về 72 khi xuất PDF để cỡ chữ khớp với bản PNG
   showtext::showtext_opts(dpi = 72)
   ggplot2::ggsave(file.path(out_dir, paste0(name, ".pdf")), p, width = width, height = height)
 }

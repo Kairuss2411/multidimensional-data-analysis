@@ -22,6 +22,7 @@ run_eda <- function(config_path = "config/project_config.yml") {
   id_cols <- unlist(cfg$input$id_columns)
   exclude_cols <- unique(c(id_cols, style_col))
 
+  # Loại các cột ID và style để không bị tính nhầm vào bảng thống kê mô tả
   num_cols <- setdiff(names(df)[vapply(df, is.numeric, logical(1))], exclude_cols)
   summary_tbl <- data.frame(
     variable = num_cols,
@@ -58,8 +59,7 @@ run_eda <- function(config_path = "config/project_config.yml") {
       )
   }
 
-  # Correlation heatmaps on active variables only (top 25 by mean |r| with other
-  # variables in the same block, which is scale-invariant and never selects IDs).
+  # Chọn top 25 biến có trung bình |r| lớn nhất trong từng khối để vẽ heatmap
   corr_plot <- function(data_block, out_prefix, block_label) {
     active_cols <- setdiff(names(data_block)[vapply(data_block, is.numeric, logical(1))], exclude_cols)
     num_df <- data_block[, active_cols, drop = FALSE]
@@ -92,13 +92,13 @@ run_eda <- function(config_path = "config/project_config.yml") {
   corr_plot(chem, "chemical_top25_mean_abs_r", "Khối hóa học")
   corr_plot(sens, "sensory_top25_mean_abs_r", "Khối cảm quan")
 
-  # Pre-specified proposal indicators from config (no hard-coded variable list)
   indicator_labels <- unlist(cfg$analysis$anova$variables)
   for (v in names(indicator_labels)) {
     if (!v %in% names(df)) next
     v_label <- indicator_labels[[v]]
 
     v_vals <- df[[v]]
+    # Đặt boundary = 0 cho biến không âm để cột histogram không lấn sang phần âm
     hist_layer <- if (all(v_vals >= 0, na.rm = TRUE)) {
       ggplot2::geom_histogram(bins = 30, boundary = 0, closed = "left",
                               fill = "#257de0", color = "white", linewidth = 0.25)

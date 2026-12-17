@@ -1,6 +1,3 @@
-# Nhom 7 | Q1: Global MFA.
-# From the project root: source("scripts/03_mfa/run_mfa.R")
-
 suppressPackageStartupMessages({
   library(ggplot2)
   library(readr)
@@ -35,11 +32,7 @@ run_mfa_main <- local({
     v
   }
 
-  # Use type = c("s", "s") on imputed matrices so FactoMineR standardizes each
-  # column internally (1/n variance convention). That yields identical MFA
-  # coordinates, eigenvalues, contributions and RV while making
-  # f$separate.analyses$*$eig[1, 1] match FactoMineR::PCA(scale.unit = TRUE)
-  # exactly (without the (n-1)/n discrepancy from pre-calling base::scale()).
+  # Dùng type = c("s", "s") trên dữ liệu đã impute để lambda_1 từng khối khớp với PCA riêng
   fit_mfa <- function(x_imp, y_imp, meta, ncp = 5) {
     dat <- data.frame(x_imp, y_imp, check.names = FALSE)
     names(dat) <- c(paste0("chem__", colnames(x_imp)), paste0("sens__", colnames(y_imp)))
@@ -172,7 +165,6 @@ run_mfa_main <- local({
       "partial_axis_correlations"
     )
 
-    # Consistent Vietnamese report figures for global MFA
     axes_vi <- sprintf("Chiều %d (%s%%)", 1:2, vn_fmt(f$eig[1:2, 2], 2))
     palette_vi <- c("Hóa học" = "#1C5D99", "Cảm quan" = "#A44718")
     base_theme <- ggplot2::theme_minimal(base_size = 11, base_family = VI_FONT) +
@@ -182,9 +174,6 @@ run_mfa_main <- local({
         panel.grid.minor = ggplot2::element_blank()
       )
 
-    # 1. Global MFA individuals plot: highlight the 6 anchor styles spanning
-    # Dim 1 (3 low-Dim1 + 3 high-Dim1) and mute the 16 intermediate styles so
-    # the color mapping is legible instead of an unreadable 22-hue rainbow.
     top_k_n <- cfg$analysis$mfa$sensitivity_top_dim2_n
     top_dim2 <- head(order(-f$ind$contrib[, 2]), top_k_n)
     hl_styles <- c("Low/No alcohol", "Lambic", "Fruitbeer", "Strong ale", "Tripel", "Christmas")
@@ -238,7 +227,6 @@ run_mfa_main <- local({
       ggplot2::theme(legend.position = "bottom", plot.caption = ggplot2::element_text(colour = "#666666", hjust = 0, size = 9))
     save_vi_fig(fig_dir, "mfa_individuals_dim1_dim2", p_ind, width = 10.0, height = 6.4)
 
-    # 2. Global MFA group contribution bar chart (Vietnamese)
     g <- f$group$contrib
     n_dim <- ncol(g)
     groups_df <- data.frame(
@@ -268,7 +256,6 @@ run_mfa_main <- local({
       ggplot2::theme(legend.position = "bottom", panel.grid.major.x = ggplot2::element_blank())
     save_vi_fig(fig_dir, "mfa_group_contribution", p_grp, width = 8.5, height = 4.8)
 
-    # 3. Partial axes & partial individuals plots (Vietnamese, short beer codes)
     plot_partial_mfa(
       f, C, S, m$beer,
       cfg$analysis$random_seed,
@@ -276,34 +263,10 @@ run_mfa_main <- local({
       cfg$analysis$mfa$partial_plot_top_individuals
     )
 
-    # 4. All-250 partial individuals diagnostic figure (Fig10)
-    p_all_part <- ggplot2::ggplot(pts, ggplot2::aes(x, y)) +
-      ggplot2::geom_segment(ggplot2::aes(x = cx, y = cy, xend = sx, yend = sy), alpha = 0.22, colour = "#465f79") +
-      ggplot2::geom_point(ggplot2::aes(cx, cy, colour = "Hóa học"), alpha = 0.7, size = 1.6) +
-      ggplot2::geom_point(ggplot2::aes(sx, sy, colour = "Cảm quan"), alpha = 0.7, size = 1.6) +
-      ggplot2::geom_point(ggplot2::aes(colour = "Tọa độ chung"), size = 0.9) +
-      ggplot2::scale_colour_manual(values = c(palette_vi, "Tọa độ chung" = "#17213a")) +
-      ggrepel::geom_text_repel(
-        data = pts[head(order(-pts$gap), 5), , drop = FALSE],
-        ggplot2::aes(label = paste0("#", beer)),
-        seed = cfg$analysis$random_seed, family = VI_FONT, size = 3.2, max.overlaps = Inf
-      ) +
-      ggplot2::scale_x_continuous(labels = vn_axis) +
-      ggplot2::scale_y_continuous(labels = vn_axis) +
-      ggplot2::labs(
-        title = "Điểm chiếu riêng phần của cả 250 sản phẩm trên MFA toàn cục",
-        subtitle = "Gắn nhãn 5 sản phẩm có khoảng cách 2 chiều giữa hai khối lớn nhất.",
-        x = axes_vi[1], y = axes_vi[2], colour = NULL
-      ) +
-      base_theme +
-      ggplot2::theme(legend.position = "bottom")
-    save_vi_fig(fig_dir, "Fig10_partial_individuals", p_all_part, width = 9.5, height = 6.5)
-
     list(C = C, S = S)
   }
 
-  # Sensitivity checks: apply transform BEFORE imputation on raw data, and
-  # recompute imputation and standardization inside every subset.
+  # Phân tích độ nhạy Q1: bỏ outlier, đổi cách impute, lọc biến cảm quan và biến đổi phi tuyến
   robustness <- function(d, f, cfg) {
     top_k_n <- cfg$analysis$mfa$sensitivity_top_dim2_n
     ext_n <- cfg$analysis$mfa$sensitivity_extreme_single_var_n
@@ -324,8 +287,6 @@ run_mfa_main <- local({
     k <- head(order(-f$ind$contrib[, 2]), top_k_n)
     save_table(data.frame(d$m[k, , drop = FALSE], pct = f$ind$contrib[k, 2], row.names = NULL), "top_dim2")
 
-    # Two-sided single-variable extreme detection via squared deviation from mean
-    # so both upper-tail and lower-tail extremes (e.g., ethanol, kcalperc) are caught.
     ext <- do.call(rbind, lapply(seq_len(ncol(d$x)), function(j) {
       v <- d$x[, j]
       mu <- mean(v, na.rm = TRUE)
@@ -348,10 +309,6 @@ run_mfa_main <- local({
     ext <- ext[order(-ext$pct_ss), , drop = FALSE]
     save_table(ext, "extreme_values")
 
-    # Dynamically identify:
-    # - top1_beer: #1 Dim2 contributor (#177)
-    # - extreme_99_beers: isolated >99% single-variable SS extremes (#156, #151)
-    # - extreme_beers: top-4 single-variable extremes (#156, #151, #177, #9)
     top1_beer <- d$m$beer[k[1]]
     extreme_99_beers <- unique(ext$beer[ext$pct_ss >= pct_ss_thr])
     extreme_beers <- unique(ext$beer)[seq_len(min(ext_n, length(unique(ext$beer))))]
@@ -371,22 +328,17 @@ run_mfa_main <- local({
       winsor = list(rows = ids, method = "winsor", drop_y = character()),
       rank = list(rows = ids, method = "rank", drop_y = character())
     )
-    # Insert top-k Dim2 scenario right after single-var extremes for clean ordering
     case_specs <- append(
       case_specs[1:4],
       c(setNames(list(list(rows = ids[-k], method = "mean", drop_y = character())), top_k_name),
         case_specs[5:length(case_specs)])
     )
 
-    # Axis matching uses Tucker's congruence |phi| between variable loadings
-    # (quanti.var$coord, shared variables only): axes can disappear or swap rank
-    # when beers are removed, and correlating 244 beer scores with the baseline
-    # Dim 2 cannot reveal that. The full baseline x scenario |phi| matrix is
-    # exported to q1_sensitivity_axis_congruence.csv.
     congruence_rows <- list()
     out <- do.call(rbind, lapply(names(case_specs), function(nm) {
       sp <- case_specs[[nm]]
       i <- sp$rows
+      # Biến đổi trên dữ liệu raw trước rồi mới impute trong từng kịch bản
       tr <- transform_then_impute(
         d$x[i, , drop = FALSE],
         method = sp$method,
@@ -459,7 +411,6 @@ run_mfa_main <- local({
     cl_df <- data.frame(d$m[j, , drop = FALSE], h$data.clust, check.names = FALSE, row.names = NULL)
     save_table(cl_df, "hcpc_clusters")
 
-    # Align baseline cluster assignments to d$m row order
     ord_m <- match(d$m$beer_id, cl_df$beer_id)
     base_clust <- as.integer(as.character(cl_df$clust[ord_m]))
     base_coords <- f$ind$coord[, seq_len(ncp), drop = FALSE]
@@ -467,7 +418,6 @@ run_mfa_main <- local({
     base_sil_mean <- mean(base_sil_mat[, "sil_width"])
     ari_styles <- adjusted_rand_index(base_clust, d$m$style)
 
-    # Summarize cluster sizes, dominant styles (never truncate <= 5 styles), and silhouette
     cl_levels <- sort(unique(base_clust))
     cl_summary <- do.call(rbind, lapply(cl_levels, function(cl) {
       idx_cl <- which(base_clust == cl)
@@ -496,8 +446,6 @@ run_mfa_main <- local({
     }))
     save_table(cl_summary, "hcpc_cluster_summary")
 
-    # Stability evaluation (proposal section 5):
-    # (1) Baseline (n = 250, ncp = 5)
     stab_rows <- list(
       data.frame(
         scenario = sprintf("baseline_n%d_ncp%d", nrow(d$m), ncp),
@@ -516,7 +464,6 @@ run_mfa_main <- local({
       )
     )
 
-    # (2) Excluding top-k influential Dim2 beers (n = 244, re-imputed & re-fit)
     keep_idx <- setdiff(seq_len(nrow(d$m)), top_k_idx)
     x_sub <- impute_mat(d$x[keep_idx, , drop = FALSE])
     y_sub <- d$y[keep_idx, , drop = FALSE]
@@ -541,7 +488,6 @@ run_mfa_main <- local({
       stringsAsFactors = FALSE
     )
 
-    # (3) Varying number of retained MFA dimensions (ncp = 8, 10)
     extra_ncps <- setdiff(sens_ncps, ncp)
     for (idx_k in seq_along(extra_ncps)) {
       k_ncp <- extra_ncps[idx_k]
@@ -566,12 +512,7 @@ run_mfa_main <- local({
       )
     }
 
-    # (4) Subsampling stability: B random 80% subsamples. Two designs are kept
-    # apart so that the cut-tree rule and the cluster boundaries are not mixed:
-    #  - fixed_space: clustering step only, on the baseline MFA coordinates
-    #    (axes built from all 250 beers), with automatic K and with K fixed
-    #    to the baseline number of clusters;
-    #  - refit: MFA re-imputed and re-fitted on each subsample, K fixed.
+    # Kiểm tra độ ổn định HCPC bằng subsampling 80% (cả không gian cố định lẫn refit MFA)
     set_reproducible_seed(cfg$analysis$random_seed + 300L)
     m_size <- as.integer(round(sub_frac * nrow(d$m)))
     k_base <- length(cl_levels)
@@ -663,7 +604,6 @@ run_mfa_main <- local({
 
     parts <- export_fit(f, d$m, cfg)
 
-    # Canonical baseline scaling reference and analysis dataset for Q2
     raw <- cbind(x, y)
     save_table(
       data.frame(variable = colnames(raw), mean = colMeans(raw), sd = apply(raw, 2, stats::sd), row.names = NULL),
@@ -685,7 +625,6 @@ run_mfa_main <- local({
     }
     save_table(data.frame(rv_global = global, rv2_global = global_rv2), "mfa_rv_global")
 
-    # Export canonical MFA tables WITH explicit identifier columns
     eig_df <- data.frame(dimension = seq_len(nrow(f$eig)), f$eig, check.names = FALSE, row.names = NULL)
     save_table(eig_df, "mfa_eigenvalues")
 
@@ -726,63 +665,15 @@ run_mfa_main <- local({
     )
 
     rob <- robustness(d, f, cfg)
-    check <- rob$table
-    top_k_row <- check[check$scenario == rob$top_k_name, , drop = FALSE]
-    ext99_row <- check[check$scenario == "omit_extreme_99pct_ss", , drop = FALSE]
-    drop_all_row <- check[check$scenario == "drop_all_overall_barnyard", , drop = FALSE]
 
-    # Exploratory HCPC + quantitative stability evaluation
-    # No tryCatch: an HCPC failure must stop the pipeline instead of writing
-    # an empty hcpc_clusters.csv and exiting with status 0.
     hcpc_res <- evaluate_hcpc(d, f, x, rob$top_k_idx, cfg)
     cluster <- hcpc_res$status
     save_table(data.frame(hcpc_done = cluster == "HCPC computed", note = cluster), "hcpc_status")
 
-    hcpc_line <- if (!is.null(hcpc_res$stability)) {
-      st <- hcpc_res$stability
-      base_st <- st[1, ]
-      omit_st <- st[2, ]
-      sub_rows <- st[grepl("^subsample_", st$scenario), , drop = FALSE]
-      sub_auto <- sub_rows[1, ]
-      sub_fix <- sub_rows[grepl("_fixed_k", sub_rows$scenario), , drop = FALSE][1, ]
-      sub_refit <- sub_rows[grepl("_refit_mfa_", sub_rows$scenario), , drop = FALSE][1, ]
-      sprintf(
-        "Exploratory HCPC (%d MFA dims, %.2f%% inertia): %d clusters, mean silhouette = %.3f, ARI vs 22 styles = %.3f; excluding %d Dim2 extremes gives %d clusters (ARI vs baseline = %.4f); 80%% subsampling mean ARI = %.3f (SD = %.3f) with automatic K in the fixed MFA space, %.3f with K fixed at %d in the fixed space, %.3f with K fixed and MFA re-fitted per subsample. See hcpc_stability.csv.",
-        ncp, base_st$cum_inertia_pct, as.integer(base_st$n_clusters), base_st$mean_silhouette,
-        base_st$ari_vs_22_styles, length(rob$top_k_idx), as.integer(omit_st$n_clusters),
-        omit_st$ari_vs_baseline, sub_auto$ari_vs_baseline, sub_auto$ari_sd,
-        sub_fix$ari_vs_baseline, as.integer(base_st$n_clusters), sub_refit$ari_vs_baseline
-      )
-    } else {
-      paste("Exploratory clustering (Ward HCPC on first", ncp, "MFA dimensions):", cluster)
-    }
-
-    note <- c(
-      "# Q1 Global MFA",
-      sprintf("Beers: %d. Chemical: %d. Sensory: %d. Mean-imputed cells: %d.",
-              nrow(x), ncol(x), ncol(y), sum(is.na(d$x))),
-      sprintf("Global RV on standardized columns = %.6f (modified RV2 = %.6f)", global, global_rv2),
-      sprintf("Inertia: Dim1 %.3f%%, Dim2 %.3f%%.", f$eig[1, 2], f$eig[2, 2]),
-      sprintf("Chemical contribution: Dim1 %.2f%%, Dim2 %.2f%%.", f$group$contrib[1, 1], f$group$contrib[1, 2]),
-      sprintf("Separate PCA first eigenvalues inside MFA$separate.analyses: Chemical = %.4f, Sensory = %.4f.",
-              f$separate.analyses$Chemical$eig[1, 1], f$separate.analyses$Sensory$eig[1, 1]),
-      sprintf("The %d largest contributors account for %.2f%% of Dim2.",
-              cfg$analysis$mfa$sensitivity_top_dim2_n,
-              sum(head(sort(f$ind$contrib[, 2], decreasing = TRUE), cfg$analysis$mfa$sensitivity_top_dim2_n))),
-      sprintf("After excluding those %d beers (n = %d), RV = %.4f (RV2 = %.4f) and the new Dim2 chemical share is %.2f%%.",
-              cfg$analysis$mfa$sensitivity_top_dim2_n,
-              top_k_row$n, top_k_row$rv_global, top_k_row$rv2_global, top_k_row$chem2_pct),
-      sprintf("After excluding only the >99%% single-variable SS extremes (%s, n = %d), RV = %.4f (RV2 = %.4f).",
-              ext99_row$excluded_beers, ext99_row$n, ext99_row$rv_global, ext99_row$rv2_global),
-      sprintf("After dropping sensory *_all + overall + barnyard (n_sens = %d), RV = %.4f (RV2 = %.4f).",
-              drop_all_row$n_sens, drop_all_row$rv_global, drop_all_row$rv2_global),
-      "Dim2 is sensitive to influential beers. Axes can rotate. See q1_sensitivity.csv and q1_sensitivity_axis_congruence.csv.",
-      "Partial plots use short beer codes (#beer). See mfa_partial_individuals_dim1_dim2.png.",
-      hcpc_line
-    )
-    writeLines(note, file.path(tbl_dir, "q1_summary.md"))
-    message(paste(note[2:4], collapse = "\n"))
-    message("Q1 complete. See results/mfa.")
+    message(sprintf(
+      "MFA complete: n = %d, RV = %.6f (RV2 = %.6f), Dim1 = %.3f%%, Dim2 = %.3f%%.",
+      nrow(x), global, global_rv2, f$eig[1, 2], f$eig[2, 2]
+    ))
     invisible(f)
   }
 })

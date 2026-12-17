@@ -1,18 +1,3 @@
-# Computation helpers for the style ANOVA / Welch ANOVA (member 2, tasks 3.2-3.4).
-#
-# Design choices (see results/anova_welch/tables/anova_summary.md):
-# - Pre-specified indicators from the proposal (config analysis.anova.variables).
-# - Raw values (master_dataset.csv), not imputed values: imputed cells would add
-#   artificial observations at the grand mean.
-# - Main tests use styles with at least `min_style_size` beers; all styles are
-#   re-tested as a sensitivity check.
-# - Normality is checked on ANOVA residuals (the model assumption), not on raw
-#   values; per-style Shapiro tests are descriptive only.
-# - Welch ANOVA is the pre-specified primary test; classic ANOVA and
-#   Kruskal-Wallis are reported alongside. Levene and the SD ratio are
-#   descriptive. Holm correction is applied within each test type across the
-#   pre-specified indicators.
-
 suppressPackageStartupMessages({
   library(dplyr)
   library(readr)
@@ -37,15 +22,6 @@ filter_min_style <- function(d, min_n) {
 skewness <- function(x) mean((x - mean(x))^3) / stats::sd(x)^3
 excess_kurtosis <- function(x) mean((x - mean(x))^4) / stats::sd(x)^4 - 3
 
-# Effect sizes from one fit.
-# - eta^2, omega^2 (with 95% CI), Cohen's f and the rank epsilon^2 of
-#   Kruskal-Wallis come from the `effectsize` package. Its omega^2 CI is the
-#   noncentral-F interval built around the bias-adjusted estimate.
-# - `effectsize` has no Welch omega^2: F_to_omega2() would plug the Welch
-#   denominator df in place of the sample size and is not comparable with the
-#   classic omega^2. The Welch omega^2 is therefore computed here with
-#   (k - 1)(F - 1) / ((k - 1)(F - 1) + N) on the Welch F, and its CI with
-#   ncp_effect_ci() below.
 effect_sizes <- function(fit, welch, y, g) {
   g <- factor(g)
   k <- nlevels(g)
@@ -54,6 +30,7 @@ effect_sizes <- function(fit, welch, y, g) {
   omega <- effectsize::omega_squared(fit, partial = FALSE, ci = 0.95, alternative = "two.sided", verbose = FALSE)
   cf <- effectsize::cohens_f(fit, partial = FALSE, ci = NULL, verbose = FALSE)
   eps <- effectsize::rank_epsilon_squared(y ~ g, ci = NULL, verbose = FALSE)
+  # Tính riêng omega^2 Welch và khoảng tin cậy xấp xỉ noncentral-F (gói effectsize chưa hỗ trợ)
   welch_f <- as.numeric(welch$statistic)
   ci_welch <- ncp_effect_ci(welch_f, welch$parameter[1], welch$parameter[2], N)
   c(
@@ -69,11 +46,7 @@ effect_sizes <- function(fit, welch, y, g) {
   )
 }
 
-# Confidence interval for the Welch omega^2 from the noncentral F
-# distribution (Steiger 2004): find the noncentrality parameters whose F
-# distributions put the observed F at the upper / lower tail quantile, then
-# convert with ncp / (ncp + N). With the Welch fractional denominator df the
-# interval is approximate.
+# Tìm cận dưới/trên của noncentrality parameter theo phân phối F không trung tâm (Steiger, 2004)
 ncp_effect_ci <- function(f, df1, df2, n, level = 0.95) {
   a <- (1 - level) / 2
   root <- function(p_target) {
@@ -86,14 +59,7 @@ ncp_effect_ci <- function(f, df1, df2, n, level = 0.95) {
   unname(ncp / (ncp + n))
 }
 
-# Stratified bootstrap percentile interval for Welch omega^2 (diagnostic only).
-# Resampling with replacement inside small styles (n_i = 5-8) often collapses a
-# within-style variance s_i*^2 toward 0; the Welch weights n_i / s_i*^2 then
-# inflate F_W* and push omega^2* toward 1. The percentile interval is therefore
-# biased upward and does NOT have valid 95% coverage. It is kept as a diagnostic
-# together with the share of draws above the point estimate and the number of
-# degenerate draws (some s_i*^2 = 0), which are reported instead of being
-# silently dropped. Steiger's noncentral-F interval remains the reported CI.
+# Bootstrap phân tầng theo style để chẩn đoán độ chệch của Welch omega^2
 bootstrap_omega2_welch_ci <- function(y, g, n_boot = 2000L, level = 0.95, point = NA_real_) {
   g <- factor(g)
   k <- nlevels(g)
@@ -206,9 +172,7 @@ add_holm <- function(out, method) {
   out
 }
 
-# Distribution of the max/min style SD ratio when all styles share one
-# variance (normal data, observed style sizes): how large the ratio gets by
-# chance alone.
+# Mô phỏng tỷ số SD lớn nhất/nhỏ nhất khi phương sai các nhóm bằng nhau
 sd_ratio_null <- function(style_sizes, n_sim) {
   replicate(n_sim, {
     s <- vapply(style_sizes, function(n) stats::sd(stats::rnorm(n)), numeric(1))
@@ -216,7 +180,6 @@ sd_ratio_null <- function(style_sizes, n_sim) {
   })
 }
 
-# Cohen's benchmarks for eta^2 / omega^2.
 effect_label <- function(x) {
   cut(x, c(-Inf, 0.01, 0.06, 0.14, Inf), labels = c("negligible", "small", "medium", "large"), right = FALSE)
 }

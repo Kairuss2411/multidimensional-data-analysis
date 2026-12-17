@@ -1,6 +1,3 @@
-# Figures for the style ANOVA / Welch ANOVA (member 2, tasks 3.2-3.4).
-# Reuses the theme, palette, Vietnamese font and number format from plot_pca.R.
-
 suppressPackageStartupMessages({
   library(ggplot2)
   library(dplyr)
@@ -10,10 +7,8 @@ save_anova_fig <- function(name, p, width, height) save_vi_fig("results/anova_we
 
 var_label_factor <- function(v, labels) factor(unname(labels[v]), levels = unname(labels))
 
-# p-values with a decimal comma; very small values as "< 0,001".
 vn_p <- function(p) ifelse(p < 0.001, "< 0,001", paste("=", vn(p, 3)))
 
-# 1. How do styles differ on each indicator? --------------------------------
 plot_anova_styles <- function(d, desc, labels, min_n) {
   vars <- names(labels)
   pts <- dplyr::bind_rows(lapply(vars, function(v) {
@@ -47,11 +42,9 @@ plot_anova_styles <- function(d, desc, labels, min_n) {
     theme(panel.grid.major.y = element_blank())
 }
 
-# 2. Are the residuals close to normal? -------------------------------------
 plot_anova_qq <- function(resid, tests, labels) {
   q <- resid %>%
     group_by(variable) %>%
-    # Standardize by the model residual SE sqrt(SS_within / (N - k)).
     mutate(z = residual / sqrt(sum(residual^2) / (n() - dplyr::n_distinct(style)))) %>%
     arrange(z, .by_group = TRUE) %>%
     mutate(theoretical = stats::qnorm(stats::ppoints(n()))) %>%
@@ -77,7 +70,6 @@ plot_anova_qq <- function(resid, tests, labels) {
     theme_pca(base_size = 11)
 }
 
-# 3. How large is the style effect? ----------------------------------------
 plot_anova_effects <- function(tests, labels) {
   d <- dplyr::bind_rows(
     data.frame(variable = tests$variable, measure = "eta2", value = tests$eta2_anova, ci_low = NA, ci_high = NA),
@@ -93,9 +85,6 @@ plot_anova_effects <- function(tests, labels) {
                        labels = rev(c("η² (ANOVA)", "ω² (ANOVA)", "ω² (Welch)", "ε² (Kruskal–Wallis)")))
     )
   ggplot(d, aes(x = value, y = measure)) +
-    # Cohen's >= 0.14 "large" band applies only to classic variance-explained
-    # ANOVA measures (top two rows: eta^2 and omega^2 ANOVA), not Welch omega^2
-    # or rank-based Kruskal-Wallis epsilon^2.
     annotate("rect", xmin = 0.14, xmax = Inf, ymin = 2.5, ymax = 4.5, fill = "#f0f0f0") +
     geom_errorbar(aes(xmin = ci_low, xmax = ci_high), width = 0, orientation = "y", colour = PCA_COL$text2,
                   linewidth = 0.6, na.rm = TRUE) +

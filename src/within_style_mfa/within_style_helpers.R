@@ -1,22 +1,8 @@
-# Data preparation and statistics for the within-style MFA (Q2).
-#
-# Design choices (see results/within_style_mfa/tables/q2_summary.md):
-# - Same beers and same chemical/sensory variable split as the global MFA (Q1).
-# - Style effect removed by centering every variable on its style mean.
-# - Baseline uses the Q1 data (global-mean imputed) so both RVs share the
-#   same beers, variables and missing-value handling; other imputations are
-#   sensitivity scenarios only.
-# - Every variable is divided by its Q1 standard deviation and is NOT
-#   re-standardized after style-centering, so global and within-style RV are
-#   on the original Q1 scale (proposal section 5.2). The within-style MFA
-#   therefore uses type = "c" (centre only).
-
 suppressPackageStartupMessages({
   library(readr)
   library(dplyr)
 })
 
-# Load the analysis set of the global MFA plus the raw (non-imputed) values.
 load_within_style_inputs <- function(cfg) {
   processed <- cfg$paths$data_processed
   id_cols <- unlist(cfg$input$id_columns)
@@ -61,8 +47,7 @@ load_within_style_inputs <- function(cfg) {
   )
 }
 
-# Subtract the style mean from every column. Missing cells become 0 when
-# impute_style_mean = TRUE (equivalent to imputing the style mean).
+# Trừ trung bình theo từng style để loại chênh lệch giữa các chủng loại
 style_center <- function(df, style, impute_style_mean = TRUE) {
   out <- df
   for (nm in names(out)) {
@@ -75,7 +60,6 @@ style_center <- function(df, style, impute_style_mean = TRUE) {
   out
 }
 
-# Standard deviations of the Q1 (global MFA) data; the fixed scale for Q2.
 q1_scale_sd <- function(global_imputed) {
   sds <- vapply(global_imputed, stats::sd, numeric(1))
   if (any(is.na(sds) | sds <= 0)) {
@@ -84,7 +68,7 @@ q1_scale_sd <- function(global_imputed) {
   sds
 }
 
-# Divide each column by its Q1 SD (no re-standardization).
+# Cố định độ lệch chuẩn theo Q1, không chuẩn hóa lại phần dư
 to_q1_scale <- function(df, sds) {
   sweep(as.matrix(df[, names(sds), drop = FALSE]), 2, sds, "/")
 }
@@ -133,12 +117,10 @@ within_style_partial_results <- function(mfa, id, style, groups) {
   )
 }
 
-# Fast RV from Gram matrices: RV = tr(W1 W2) / sqrt(tr(W1^2) tr(W2^2)).
 gram <- function(m) tcrossprod(scale(m, scale = FALSE))
 rv_from_gram <- function(w1, w2) sum(w1 * w2) / sqrt(sum(w1 * w1) * sum(w2 * w2))
 
-# Stratified permutation null: shuffle sensory rows within each style.
-# Computes both primary RV and secondary RV2 on the exact same permutations.
+# Hoán vị khối cảm quan chỉ bên trong từng style (stratified permutation)
 within_style_permutation <- function(zc, zs, style, n_perm) {
   w1 <- gram(zc)
   w2 <- gram(zs)
@@ -162,9 +144,6 @@ within_style_permutation <- function(zc, zs, style, n_perm) {
   )
 }
 
-# RV + stratified permutation p-value for one data set already on the Q1 scale.
-# The asymptotic p-value of coeffRV assumes all rows are exchangeable, which
-# ignores the style strata; it is kept for reference only.
 rv_block_test <- function(z, chem_vars, sens_vars, style, n_perm, seed = NULL) {
   if (!is.null(seed)) set_reproducible_seed(seed)
   zc <- z[, chem_vars, drop = FALSE]
@@ -179,7 +158,6 @@ rv_block_test <- function(z, chem_vars, sens_vars, style, n_perm, seed = NULL) {
   perm_mean <- mean(perm$rv_perm)
   perm_sd <- stats::sd(perm$rv_perm)
   perm_z <- if (is.finite(perm_sd) && perm_sd > 0) (perm$observed - perm_mean) / perm_sd else NA_real_
-  # Count numerical ties in the upper tail, including an unchanged permutation.
   n_ge_observed <- sum(perm$rv_perm >= perm$observed - 1e-12)
   rv2_perm_mean <- mean(perm$rv2_perm)
   rv2_perm_sd <- stats::sd(perm$rv2_perm)
@@ -205,10 +183,7 @@ rv_block_test <- function(z, chem_vars, sens_vars, style, n_perm, seed = NULL) {
   )
 }
 
-# Exploratory per-style RV and permutation test for styles with n >= min_n.
-# Uses the same Q1-standardized matrix; gram() centers columns within each style.
-# Passing style_seeds ensures unchanged styles share the exact same seed across
-# baseline and sensitivity runs instead of drifting from an arbitrary offset.
+# Kiểm định RV riêng cho từng style đủ lớn (n >= min_n), hiệu chỉnh Holm
 per_style_rv_tests <- function(z, chem_vars, sens_vars, style, min_n = 10L,
                                n_perm = 999L, base_seed = 20262203L,
                                style_seeds = NULL) {
@@ -254,7 +229,6 @@ per_style_rv_tests <- function(z, chem_vars, sens_vars, style, min_n = 10L,
   out
 }
 
-# Readable labels for workbook variable names (e.g. "X2.3.butanedione").
 pretty_var <- function(x) {
   x <- gsub("^X(?=[0-9.])", "", x, perl = TRUE)
   x <- gsub("\\.+", " ", x)
