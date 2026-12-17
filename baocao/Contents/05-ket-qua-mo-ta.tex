@@ -1,0 +1,154 @@
+\section{Kết quả mô tả và khác biệt theo chủng loại}
+
+\subsection{Thống kê đơn biến trên các chỉ tiêu cốt lõi}
+
+Trước khi đi vào các phép chiếu đa biến, Bảng~\ref{tab:desc-core} tổng hợp đặc trưng phân bố trên toàn bộ 250 sản phẩm bia Bỉ cho bốn chỉ tiêu cốt lõi của đề cương (\texttt{ethanol..v.v.}, \texttt{pH}, \texttt{bitternes}, \texttt{body}), đặt kèm chỉ tiêu độ đắng hóa học (\texttt{bitterness}) để minh họa sự khác biệt thang đo giữa thiết bị phân tích và hội đồng nếm.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Thống kê mô tả trên toàn mẫu ($n = 250$) cho các chỉ tiêu đại diện}
+\label{tab:desc-core}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}Xrrrrrr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Khối & \color{white}\bfseries Chỉ tiêu & \color{white}\bfseries $n$ & \color{white}\bfseries Trung bình & \color{white}\bfseries SD & \color{white}\bfseries Q1 & \color{white}\bfseries Trung vị & \color{white}\bfseries Q3 \\
+Hóa học & \texttt{ethanol..v.v.} & 250 & 7,044 & 2,101 & 5,656 & 7,193 & 8,520 \\
+Hóa học & \texttt{pH} & 250 & 4,114 & 0,162 & 4,030 & 4,133 & 4,200 \\
+Hóa học & \texttt{bitterness} (đối chiếu) & 250 & 19,272 & 12,450 & 9,346 & 18,162 & 26,311 \\
+Cảm quan & \texttt{bitternes} & 250 & -0,023 & 0,731 & -0,527 & 0,018 & 0,392 \\
+Cảm quan & \texttt{body} & 250 & 0,002 & 0,566 & -0,370 & -0,038 & 0,388 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nồng độ ethanol trung bình là 7,04\% v/v, với một nửa số mẫu nằm trong khoảng 5,66--8,52\%. Chỉ tiêu pH có trung bình 4,11 và SD bằng 0,16. Chỉ số \texttt{bitterness} hóa học có SD bằng 12,45, phản ánh thang đo vật lý hoàn toàn khác với hai chỉ tiêu cảm quan \texttt{bitternes} và \texttt{body} vốn là điểm chuẩn hóa tổng hợp của hội đồng nếm tập trung quanh 0. Trong Mục~\ref{sec:result-anova}, kiểm định nhóm chỉ thực hiện trên đúng bốn chỉ tiêu xác định trước của đề cương (không kiểm định \texttt{bitterness} hóa học).
+
+\subsection{Phân bố toàn mẫu của ethanol và pH}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.96\linewidth,height=7.0cm,keepaspectratio]{Images/hist_ethanol..v.v..png}
+\caption{Phân bố nồng độ ethanol (\% v/v) trên 250 sản phẩm bia Bỉ.}
+\label{fig:hist-ethanol}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.96\linewidth,height=7.0cm,keepaspectratio]{Images/hist_pH.png}
+\caption{Phân bố pH trên 250 sản phẩm bia Bỉ.}
+\label{fig:hist-ph}
+\end{figure}
+
+Quan sát hai biểu đồ phân bố gộp (Hình~\ref{fig:hist-ethanol} và Hình~\ref{fig:hist-ph}) cho thấy cấu trúc đa đỉnh và bất đối xứng rõ nét gắn với sự hiện diện của nhiều chủng loại bia khác nhau. Với ethanol, khối lượng mẫu tập trung dày nhất trong vùng 5--10\% v/v, song kéo dài một đuôi thấp về phía 0--3\% v/v nơi quy tụ các chủng loại bia không cồn và bia trái cây nhẹ. Ngược lại, pH có đỉnh chính nằm quanh 4,1--4,2 nhưng xuất hiện một nhóm tách về phía trái dưới 3,9, đặc trưng cho các chủng loại bia lên men tự nhiên hoặc có quá trình acid hóa (như Lambic, Kriek hay bia trái cây). Tuy nhiên, do phân bố gộp trộn lẫn 22 chủng loại, việc đánh giá giả định chuẩn của ANOVA phải dựa trên phần dư sau khi đã trừ trung bình từng nhóm.
+
+\subsection{Phân tách theo chủng loại ở ethanol và độ đầy miệng}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.98\linewidth,height=8.2cm,keepaspectratio]{Images/box_style_ethanol..v.v..png}
+\caption{Phân bố nồng độ ethanol (\% v/v) theo 22 chủng loại bia, sắp tăng dần theo trung vị.}
+\label{fig:box-ethanol}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.98\linewidth,height=8.2cm,keepaspectratio]{Images/box_style_body.png}
+\caption{Phân bố điểm cảm quan độ đầy miệng (\texttt{body}) theo 22 chủng loại bia, sắp tăng dần theo trung vị.}
+\label{fig:box-body}
+\end{figure}
+
+Trên Hình~\ref{fig:box-ethanol}, Strong ale (trung bình 9,96\%, trung vị 10,08\% v/v) và Brut (trung bình 9,65\%, trung vị 9,23\%, $n=4$) đứng đầu về nồng độ ethanol, kế tiếp là Tripel (trung bình 8,79\%, trung vị 8,77\%) và Christmas (trung bình 8,71\%, trung vị 8,86\%); trong khi Low/No alcohol và Fruitbeer có trung bình thấp hơn nhiều, lần lượt là 1,21\% và 3,34\%. Độ phân tán cũng khác nhau giữa các nhóm, chẳng hạn Amber có SD bằng 1,92, còn Scotch và Dubbel lần lượt có SD bằng 0,50 và 0,55. Các quan sát nằm ngoài râu của boxplot là sản phẩm thương mại thật và được giữ nguyên trong tập phân tích.
+
+Với độ đầy miệng (\texttt{body}, Hình~\ref{fig:box-body}), Christmas (0,76) và Strong ale (0,71) có điểm trung bình cao, còn Low/No alcohol ($-1{,}19$) và Fruitbeer ($-0{,}75$) có điểm trung bình thấp. Ở các nhóm trung gian như Blond, Dubbel và Saison, phân bố của từng sản phẩm vẫn chồng lấp rõ rệt. Các khác biệt này minh họa lý do Q2 cần tách riêng phần biến thiên quanh trung bình của từng chủng loại.
+
+\subsection{Kiểm tra giả định cho kiểm định so sánh nhóm}
+
+Phân tích chính thức được tiến hành trên 243 sản phẩm thuộc 20 chủng loại có ít nhất 5 mẫu (loại tạm hai nhóm quá nhỏ là Brut với 4 mẫu và Faro với 3 mẫu để ước lượng phương sai nhóm ổn định). Kết quả kiểm tra giả định phân phối chuẩn của phần dư và đồng nhất phương sai được tổng hợp trong Bảng~\ref{tab:anova-assumptions}.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Chẩn đoán phân phối phần dư và đồng nhất phương sai trên 20 chủng loại ($n = 243$)}
+\label{tab:anova-assumptions}
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Chỉ tiêu & \color{white}\bfseries Shapiro $W$ & \color{white}\bfseries Shapiro $p$ & \color{white}\bfseries Levene $p$ & \color{white}\bfseries Tỷ số SD & \color{white}\bfseries $P_{\text{mô phỏng}}$ \\
+Ethanol & 0,982 & 0,0040 & 0,0133 & 3,83 & 0,117 \\
+pH & 0,961 & $3{,}61\times10^{-6}$ & 0,6028 & 3,58 & 0,157 \\
+Vị đắng cảm quan & 0,966 & $1{,}35\times10^{-5}$ & 0,4413 & 4,37 & 0,063 \\
+Độ đầy miệng & 0,997 & 0,9503 & 0,8603 & 2,23 & 0,788 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Kiểm định Levene theo trung vị cho thấy phương sai giữa các chủng loại khác biệt có ý nghĩa thống kê ở chỉ tiêu ethanol ($p = 0{,}0133$), trong khi ba chỉ tiêu còn lại chưa ghi nhận bằng chứng vi phạm ở mức 5\% ($p$ từ $0{,}4413$ đến $0{,}8603$). Tỷ số giữa độ lệch chuẩn lớn nhất và nhỏ nhất dao động từ 2,23 đến 4,37; tuy nhiên, kết quả mô phỏng 5.000 lần trên dữ liệu chuẩn có phương sai bằng nhau với đúng cơ cấu cỡ nhóm (5--31 sản phẩm) cho thấy tỷ số này vượt 2 tới 92\% số lần (trung vị 2,67) và xác suất gặp tỷ số lớn hơn hoặc bằng mức quan sát ($P_{\text{mô phỏng}}$) đều trên 0,06 (Bảng~\ref{tab:anova-assumptions}). Do đó, việc chọn trước Welch ANOVA làm kiểm định chính xuất phát từ thiết kế cỡ nhóm không đều (Mục~\ref{sec:method-anova}), chứ không dựa trên quy tắc cắt cứng của tỷ số SD.
+
+Shapiro--Wilk trên phần dư gộp phát hiện sai lệch khỏi phân phối chuẩn ở ethanol ($p = 0{,}0040$), pH ($p = 3{,}61\times10^{-6}$) và vị đắng cảm quan ($p = 1{,}35\times10^{-5}$). Với \texttt{body}, đồ thị Q--Q bám sát đường tham chiếu ($p = 0{,}9503$). Các đồ thị Q--Q (Hình~\ref{fig:anova-qq}) cho thấy sai lệch chủ yếu tập trung ở phần đuôi trong khi thân phân phối gần chuẩn. Vì vậy, Kruskal--Wallis được báo cáo song song với Welch ANOVA để xác nhận độ vững không phụ thuộc giả định chuẩn.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.99\linewidth,height=4.8cm,keepaspectratio]{Images/anova_residual_qq.png}
+\caption{Đồ thị Q--Q của phần dư chuẩn hóa ANOVA cho bốn chỉ tiêu cốt lõi.}
+\label{fig:anova-qq}
+\end{figure}
+
+\subsection{Kết quả kiểm định khác biệt trung bình giữa các chủng loại}
+\label{sec:result-anova}
+
+Sau khi hiệu chỉnh đa kiểm định theo thủ tục Holm ($m = 4$ chỉ tiêu cho mỗi loại kiểm định), cả ba phương pháp (Welch ANOVA, ANOVA cổ điển và Kruskal--Wallis) đều bác bỏ giả thuyết không với mức ý nghĩa vượt xa ngưỡng $\alpha = 0{,}05$ ở cả bốn chỉ tiêu (Bảng~\ref{tab:anova-tests}).
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Kết quả kiểm định khác biệt giữa 20 chủng loại trên 243 sản phẩm}
+\label{tab:anova-tests}
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Chỉ tiêu & \color{white}\bfseries $F$ Welch & \color{white}\bfseries $df_2$ Welch & \color{white}\bfseries Welch--Holm $p$ & \color{white}\bfseries ANOVA--Holm $p$ & \color{white}\bfseries KW--Holm $p$ \\
+Ethanol & 35,90 & 61,0 & $1{,}35\times10^{-25}$ & $1{,}19\times10^{-54}$ & $8{,}30\times10^{-25}$ \\
+pH & 39,11 & 61,5 & $1{,}18\times10^{-26}$ & $1{,}03\times10^{-49}$ & $1{,}19\times10^{-22}$ \\
+Vị đắng cảm quan & 28,12 & 62,1 & $3{,}44\times10^{-23}$ & $1{,}96\times10^{-30}$ & $4{,}10\times10^{-20}$ \\
+Độ đầy miệng & 14,25 & 60,9 & $8{,}42\times10^{-16}$ & $1{,}06\times10^{-33}$ & $9{,}86\times10^{-20}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Với mỗi chỉ tiêu, Welch ANOVA cung cấp bằng chứng rất mạnh rằng ít nhất hai chủng loại có trung bình khác nhau (giá trị $p_{\text{Holm}}$ lớn nhất chỉ ở mức $8{,}42\times10^{-16}$ tại độ đầy miệng). Kruskal--Wallis khẳng định khác biệt theo phân phối hạng ở cả bốn chỉ tiêu ($p_{\text{Holm}} \le 9{,}86\times10^{-20}$).
+
+Xét các thái cực trung bình nhóm mang tính mô tả (Hình~\ref{fig:anova-styles}): Strong ale (9,96\%) đối lập với Low/No alcohol (1,21\%) ở nồng độ ethanol; nhóm lên men tự nhiên Lambic (3,78) và Fruitbeer (3,87) có pH thấp nhất, trái ngược với Stout/Porter (4,38) và Low/No alcohol (4,28); còn vị đắng cảm quan tách biệt nhóm bia giàu hoa bia Hoppy (1,01) và Brett/cofermented (0,63) khỏi Fruitbeer ($-1{,}10$) và Low/No alcohol ($-1{,}05$). Do mục tiêu nghiên cứu là kiểm chứng khác biệt tổng quát làm tiền đề cho Q2 chứ không so sánh từng cặp (190 cặp cho mỗi chỉ tiêu), báo cáo không thực hiện suy diễn hậu kiểm từng cặp riêng lẻ.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.99\linewidth,height=8.4cm,keepaspectratio]{Images/anova_style_distributions.png}
+\caption{Phân bố từng sản phẩm, trung bình và khoảng tin cậy 95\% theo phân phối Student $t$ của bốn chỉ tiêu cốt lõi trên 20 chủng loại bia ($n_i \ge 5$).}
+\label{fig:anova-styles}
+\end{figure}
+
+\subsection{Kích thước hiệu ứng và kiểm tra độ nhạy cỡ nhóm}
+
+Cả bốn thước đo kích thước hiệu ứng ($\eta^2$, $\omega^2$ cổ điển, $\omega^2_{\text{Welch}}$ và $\varepsilon^2$ Kruskal--Wallis) đều cho thấy chủng loại bia gắn với phần lớn biến thiên của cả bốn chỉ tiêu (Bảng~\ref{tab:anova-effect} và Hình~\ref{fig:anova-effects}). Cụ thể, $\eta^2$ dao động từ 0,563 đến 0,744, $\omega^2$ cổ điển từ 0,525 đến 0,721, còn $\omega^2_{\text{Welch}}$ từ 0,509 (CI 95\% xấp xỉ Steiger: [0,381; 0,610]) ở độ đầy miệng đến 0,749 ([0,658; 0,810]) ở pH. Bootstrap phân tầng theo chủng loại (2.000 lượt, \nolinkurl{anova_welch_summary.csv}) \textbf{không cho khoảng tin cậy hợp lệ} cho $\omega^2_{\text{Welch}}$: tỉ lệ lượt bootstrap lớn hơn ước lượng điểm lên tới 94,0\% (ethanol), 88,5\% (pH), 92,7\% (vị đắng) và 96,5\% (độ đầy miệng) thay vì quanh 50\%; trung vị bootstrap (0,839; 0,808; 0,756; 0,605) đều vượt xa ước lượng điểm, và 3--7/2.000 lượt suy biến (có nhóm với $s_i^{*2}=0$). Nguyên nhân là tái chọn mẫu trong các nhóm 5--8 mẫu làm phương sai nội nhóm xẹp gần 0, khiến trọng số Welch $n_i/s_i^{*2}$ thổi phồng $F_W^*$. Vì vậy báo cáo chỉ dùng khoảng Steiger. Đối với ngưỡng hiệu ứng lớn 0,14 của Cohen (vốn định nghĩa trên thang tỉ lệ phương sai), cận dưới CI 95\% của $\omega^2$ cổ điển thấp nhất là 0,415 (vị đắng), vẫn gấp khoảng 3 lần ngưỡng; $\omega^2_{\text{Welch}}$ không được đối chiếu trực tiếp với ngưỡng này vì không cùng thang (ở vị đắng, $\omega^2_{\text{Welch}}=0{,}680$ còn lớn hơn $\eta^2=0{,}563$).
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Kích thước hiệu ứng (20 chủng loại, $n=243$) kèm khoảng tin cậy 95\% và kiểm tra độ nhạy trên đủ 22 chủng loại ($n=250$)}
+\label{tab:anova-effect}
+\begin{tabularx}{\linewidth}{@{}Xcccccc@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Chỉ tiêu & \color{white}\bfseries $\eta^2$ & \color{white}\bfseries $\omega^2$ [CI 95\%] & \color{white}\bfseries $\omega^2_{\text{Welch}}$ [CI 95\%] & \color{white}\bfseries $\varepsilon^2_{\text{KW}}$ & \color{white}\bfseries $\omega^2_{\text{Welch}}$ (22) & \color{white}\bfseries $p_{\text{Welch-Holm}}$ (22) \\
+Ethanol & 0,744 & 0,721 [0,656; 0,761] & 0,732 [0,637; 0,796] & 0,684 & 0,729 & $5{,}22\times10^{-23}$ \\
+pH & 0,715 & 0,689 [0,617; 0,732] & 0,749 [0,658; 0,810] & 0,636 & 0,742 & $1{,}29\times10^{-23}$ \\
+Vị đắng & 0,563 & 0,525 [0,415; 0,581] & 0,680 [0,574; 0,754] & 0,577 & 0,684 & $2{,}45\times10^{-21}$ \\
+Độ đầy miệng & 0,596 & 0,560 [0,458; 0,615] & 0,509 [0,381; 0,610] & 0,563 & 0,526 & $3{,}49\times10^{-15}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.99\linewidth,height=4.6cm,keepaspectratio]{Images/anova_effect_sizes.png}
+\caption{So sánh bốn thước đo kích thước hiệu ứng và khoảng tin cậy 95\% cho từng chỉ tiêu cốt lõi.}
+\label{fig:anova-effects}
+\end{figure}
+
+Sự chênh lệch rõ nhất giữa $\omega^2$ cổ điển (0,525) và $\omega^2_{\text{Welch}}$ (0,680) xuất hiện ở vị đắng cảm quan do Welch gán trọng số $n_i/s_i^2$ lớn hơn cho các chủng loại có độ phân tán nội nhóm nhỏ. Khi đưa Brut và Faro trở lại (đủ 250 sản phẩm, 22 chủng loại), $\omega^2_{\text{Welch}}$ thay đổi không quá 0,02 (từ 0,526 đến 0,742; $\eta^2$ từ 0,579 đến 0,750) và mọi giá trị $p_{\text{Welch-Holm}}$ đều nhỏ hơn hoặc bằng $3{,}49\times10^{-15}$, khẳng định kết luận hoàn toàn vững trước ngưỡng lọc cỡ nhóm.

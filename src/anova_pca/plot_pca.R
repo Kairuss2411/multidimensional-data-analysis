@@ -71,8 +71,11 @@ plot_pca_scree <- function(eig, block, retention, quantile_p, n_interpret, n_sho
     geom_point(aes(y = parallel_quantile), colour = PCA_COL$text2, size = 1.6) +
     geom_hline(yintercept = 1, colour = PCA_COL$text2, linewidth = 0.4, linetype = "dotted") +
     geom_line(aes(y = broken_stick), colour = PCA_COL$text2, linewidth = 0.5, linetype = "longdash") +
-    geom_text(data = d[d$above_parallel, ], aes(y = eigenvalue, label = paste0(vn(`percentage of variance`, 1), "%")),
-              vjust = -0.5, size = 3.2, colour = PCA_COL$text, family = VI_FONT) +
+    geom_text(
+      data = d[d$above_parallel, ],
+      aes(y = pmax(eigenvalue, broken_stick), label = paste0(vn(`percentage of variance`, 1), "%")),
+      vjust = -0.55, size = 3.2, colour = PCA_COL$text, family = VI_FONT
+    ) +
     scale_fill_manual(values = c(`TRUE` = col, `FALSE` = PCA_COL$muted),
                       labels = c(`TRUE` = "Vượt ngưỡng hoán vị (phân tích song song)", `FALSE` = "Không vượt ngưỡng"),
                       breaks = c("TRUE", "FALSE")) +
@@ -206,26 +209,43 @@ plot_pca_biplot <- function(pca, eig, block, var_long, top_n) {
   ev <- eig$eigenvalue[1:2]
   wide$c_plane <- (wide$cx * ev[1] + wide$cy * ev[2]) / sum(ev)
   top <- wide %>% filter(rank(-c_plane, ties.method = "first") <= top_n)
-  # Stretch loadings to the score range so arrows are legible; direction is
-  # exact, length is relative.
+  # Stretch loadings uniformly so arrows are legible while keeping true 1:1
+  # angular geometry via coord_equal().
   mult <- 0.8 * min(diff(range(ind$Dim.1)), diff(range(ind$Dim.2))) / 2
-  top <- top %>% mutate(xe = x * mult, ye = y * mult)
+  top <- top %>%
+    mutate(
+      xe = x * mult,
+      ye = y * mult,
+      norm_xy = pmax(sqrt(xe^2 + ye^2), 1e-6),
+      nudge_x = 0.18 * mult * xe / norm_xy,
+      nudge_y = 0.18 * mult * ye / norm_xy
+    )
   ggplot(ind, aes(Dim.1, Dim.2)) +
     geom_hline(yintercept = 0, colour = "#d9d9d9", linewidth = 0.4) +
     geom_vline(xintercept = 0, colour = "#d9d9d9", linewidth = 0.4) +
     geom_point(colour = PCA_COL$point, alpha = 0.5, size = 1.6) +
     geom_segment(data = top, aes(x = 0, y = 0, xend = xe, yend = ye), colour = col, linewidth = 0.7,
                  arrow = arrow(length = unit(0.12, "cm")), inherit.aes = FALSE) +
-    ggrepel::geom_text_repel(data = top, aes(xe, ye, label = variable), size = 3.2, colour = PCA_COL$text,
-                             inherit.aes = FALSE, seed = 1, max.overlaps = Inf, min.segment.length = 0,
-                             segment.colour = "#bdbdbd", family = VI_FONT) +
-    scale_x_continuous(labels = vn_axis) +
-    scale_y_continuous(labels = vn_axis) +
+    ggrepel::geom_label_repel(
+      data = top,
+      aes(xe, ye, label = variable),
+      nudge_x = top$nudge_x,
+      nudge_y = top$nudge_y,
+      size = 3.1, colour = PCA_COL$text, fill = scales::alpha("white", 0.85),
+      label.size = NA, label.padding = unit(0.12, "lines"),
+      box.padding = 0.35, point.padding = 0.15, force = 6, force_pull = 0.4,
+      max.iter = 10000, inherit.aes = FALSE, seed = 42, max.overlaps = Inf,
+      min.segment.length = 0, segment.colour = "#9e9e9e", segment.size = 0.35,
+      family = VI_FONT
+    ) +
+    scale_x_continuous(labels = vn_axis, expand = expansion(mult = c(0.08, 0.10))) +
+    scale_y_continuous(labels = vn_axis, expand = expansion(mult = c(0.08, 0.10))) +
+    coord_equal() +
     labs(
       title = sprintf("%s: biểu đồ kép chai – biến trên trục 1–2", PCA_BLOCK_LABEL[[block]]),
-      subtitle = sprintf("Chấm xám: %d chai. Mũi tên: %d biến đóng góp nhiều nhất cho mặt phẳng.", nrow(ind), top_n),
+      subtitle = sprintf("Chấm xám: %d chai. Mũi tên: %d biến đóng góp nhiều nhất cho mặt phẳng (tỉ lệ hai trục 1:1).", nrow(ind), top_n),
       x = axis_label(eig, 1), y = axis_label(eig, 2),
-      caption = sprintf("Mũi tên là hệ số tải nhân với %s để khớp thang điểm của các chai; chỉ so sánh hướng, không so độ dài mũi tên với vị trí các điểm.", vn(mult, 1))
+      caption = sprintf("Mũi tên là hệ số tải nhân với %s để khớp thang điểm của các chai;\nchỉ so sánh hướng (đã khóa tỉ lệ 1:1), không so độ dài mũi tên với vị trí các điểm.", vn(mult, 1))
     ) +
     theme_pca()
 }

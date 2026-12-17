@@ -2,108 +2,97 @@
 
 ## Global execution status
 
-- [x] Install R and initialize `renv`
-- [x] Build master dataset from workbook sheets
-- [x] Run preprocessing + EDA
-- [x] Run ANOVA/Welch + assumptions
-- [x] Run PCA (chemical + sensory)
-- [x] Run MFA (global)
-- [x] Run within-style MFA
-- [x] Run permutation + sensitivity summaries
-- [x] Run data contract tests
+- [x] Install R and sync `renv` (`renv::status()` clean, `scripts/00_setup/02_init_renv.R` updated)
+- [x] Build master dataset from workbook sheets (120 active variables, 69 missing cells preserved, 3 negative chemical cells logged in `data/metadata/chemical_negative_values.csv`)
+- [x] Run preprocessing + EDA (ID-free tables with Min/Max, Vietnamese figures from config indicators, mean-|r| heatmaps named accurately)
+- [x] Run ANOVA/Welch + assumptions + effect sizes (Student-t 95% CIs on group plot, Steiger + stratified bootstrap 95% CIs for `omega2_welch`)
+- [x] Run PCA (chemical + sensory, transform-before-impute `log1p` sensitivity, redundancy checks, exact `lambda_1` parity with `MFA$separate.analyses`)
+- [x] Run MFA (global `type = c("s", "s")`, standardized RV = 0.3540 / RV2 = 0.3521, isolated #151/#156 + unified 6-outlier + `*_all` Q1 sensitivity + median/drop-var/transform-before-impute checks, quantitative HCPC stability)
+- [x] Run within-style MFA (Q1 scale, df-adjusted R2, separated 6 PC1-outlier vs per-axis top-6 contributions, isolated-seed 999 stratified permutations, RV2 + Z-score, Tucker axis congruence, 10 sensitivity scenarios, exploratory per-style RV for 13 styles with n >= 10)
+- [x] Run permutation + sensitivity summaries (dynamic scenario labels and p-value subtitles)
+- [x] Auto-sync all 18 report figures into `baocao/Images/` and generate Appendix A with Min/Max from CSV
+- [x] Run hardened data contract tests (`EXIT_CODE=0`)
+- [x] Update LaTeX report (`baocao/`) for full consistency with code and outputs and compile PDF cleanly
+- [x] Remove workspace junk files (`baocao.zip`, `code-20261214T235324Z-1-001.zip`, `.DS_Store`)
 
 ## Member-level checklist
 
-### Member 1 — Data engineering + preprocessing
+### Member 1: Data engineering + preprocessing
 
-- [x] Load/merge source sheets and harmonize IDs
-- [x] Export processed blocks and metadata
-- [x] QC tables: missingness, outliers, style counts
-- [x] EDA figures and descriptive summaries
+- [x] Load/merge source sheets with `na = c("", "NA")`, strict 1-to-1 key/style checks
+- [x] Export processed blocks and metadata (all 120 active variables, zero ID leaks)
+- [x] QC tables: missingness (69 cells across 17 chemical variables), IQR outliers + negative value counts (`outlier_iqr_counts.csv`), negative calibrated chemical cells (`chemical_negative_values.csv`), style counts
+- [x] EDA figures (Vietnamese, decimal comma, proposal indicators from config, mean-|r| correlation heatmaps) and descriptive summaries with Min/Max
 
 Outputs:
 
 - `data/processed/master_dataset.csv`
 - `data/processed/master_dataset_imputed.csv`
 - `data/processed/master_dataset_scaled.csv`
+- `data/processed/baseline_scaling_reference.csv`
+- `data/metadata/missingness_by_variable.csv`
+- `data/metadata/outlier_iqr_counts.csv`
+- `data/metadata/chemical_negative_values.csv`
+- `data/metadata/variable_dictionary_analysis.csv`
 - `results/preprocessing_eda/tables/eda_numeric_summary.csv`
 - `results/preprocessing_eda/tables/descriptive_by_block.csv`
 
-### Member 2 — ANOVA/Welch + PCA
+### Member 2: ANOVA/Welch + PCA
 
 - [x] 3.1 Theory: one-way ANOVA, Welch ANOVA, Levene/Shapiro, Holm, effect sizes, PCA
-- [x] 3.2 Assumption checks on ANOVA residuals (Shapiro-Wilk, Q-Q), Levene (median), SD ratio vs its equal-variance null; Welch pre-specified as primary test
-- [x] 3.3 ANOVA, Welch ANOVA and Kruskal-Wallis on the proposal indicators (ethanol, pH, sensory bitter taste, body), styles with >= 5 beers, all-style sensitivity
-- [x] 3.4 Holm correction; eta2, omega2, Welch omega2 (noncentral-F 95% CIs), epsilon2
-- [x] 3.5 PCA for the chemical block (same 70 variables as the Q1 MFA; ID columns excluded)
-- [x] 3.6 PCA for the sensory block (same 50 variables as the Q1 MFA)
+- [x] 3.2 Assumption checks on ANOVA residuals (Shapiro-Wilk, Q-Q), Levene (median), SD ratio simulation null; Welch pre-specified as primary test
+- [x] 3.3 ANOVA, Welch ANOVA and Kruskal-Wallis on the proposal indicators (`ethanol..v.v.`, `pH`, sensory `bitternes`, `body`), styles with >= 5 beers, all-style sensitivity; group mean plot uses exact Student-t 95% CIs
+- [x] 3.4 Holm correction; eta2, omega2, Welch omega2 (Steiger noncentral-F + 2,000-draw stratified bootstrap 95% CIs), epsilon2
+- [x] 3.5 PCA for the chemical block (70 variables; ID columns excluded)
+- [x] 3.6 PCA for the sensory block (50 variables; ID columns excluded)
 - [x] 3.7 Eigenvalues, explained variance, retention criteria (Kaiser, broken stick, parallel analysis), variable loadings/contributions/cos2
 - [x] 3.8 Scree plots, correlation circles, contribution bars, biplots, style-centroid score plots
-- [x] PCA sensitivity (influential beers as supplementary, log1p chemical data) and cross-block PC score correlation
-- [x] Vietnamese PCA write-up generated by the pipeline
+- [x] PCA sensitivity (influential beers as supplementary; raw-first `log1p` before mean imputation on chemical data) and cross-block PC score correlation
+- [x] Vietnamese ANOVA and PCA write-ups generated by the pipeline
 
-Outputs:
+### Member 3: MFA (global integration)
 
-- `results/anova_welch/tables/anova_welch_summary.csv`
-- `results/anova_welch/tables/assumption_shapiro_by_style.csv`
-- `results/anova_welch/tables/assumption_levene.csv`
-- `results/pca/tables/pca_chemical_eigenvalues.csv`
-- `results/pca/tables/pca_sensory_eigenvalues.csv`
-- `results/pca/tables/pca_retention_summary.csv`
-- `results/pca/tables/pca_*_variable_loadings.csv`, `pca_*_top_variables.csv`
-- `results/pca/tables/pca_*_style_eta2.csv`, `pca_*_influential_individuals.csv`
-- `results/pca/tables/pca_sensitivity.csv`, `pca_cross_block_score_correlation.csv`
-- `results/anova_welch/tables/anova_summary.md`
-- `results/pca/tables/pca_summary.md`
+- [x] Define MFA groups from processed blocks (70 chemical + 50 sensory)
+- [x] Run global MFA via `FactoMineR::MFA(type = c("s", "s"))` (`RV = 0.354017`, `RV2 = 0.352070`; `separate.analyses` leading eigenvalues match block PCA `10.3645` and `8.6475` exactly)
+- [x] Export canonical tables with explicit identifier columns (`dimension`, `group`, `variable`, `beer_id`)
+- [x] Export paired partial scores agreement and Vietnamese figures (`mfa_group_contribution`, `mfa_individuals_dim1_dim2` labelling top-6 Dim 2 beers, `mfa_partial_axes_dim1_dim2`, `mfa_partial_individuals_dim1_dim2`)
+- [x] Export dynamic Q1 sensitivity (`q1_sensitivity.csv`, unified `omit_top6_dim2` on `n = 244`, `median_impute`, `drop_overall_barnyard`, raw-first `log1p`/`winsor`/`rank`, `global_rv_leave_one_out.csv`)
+- [x] Export HCPC cluster summary (`hcpc_cluster_summary.csv`, non-truncated 5-style Cluster 8 + silhouette + ARI) and quantitative HCPC stability (`hcpc_stability.csv`, `hcpc_subsample_stability.csv`)
 
-### Member 3 — MFA (global integration)
+### Member 4: Within-style MFA + robustness
 
-- [x] Define MFA groups from config
-- [x] Run MFA on proposal variables
-- [x] Export eigenvalues, contributions, coordinates
-- [x] Compute global RV and optional HCPC status
+- [x] 5.1 Explain why Q2 uses within-style MFA, modified RV2, and restricted permutations
+- [x] 5.2 Subtract style means and quantify remaining variation plus df-adjusted between-style R2 on Q1 standard deviations
+- [x] 5.3 Fit within-style MFA (`type = "c"`) on residuals, export paired partial score agreement, per-axis top-10 influential beers (`within_style_influential_individuals.csv`), and exact contributions of the 6 chemical PC1 extreme beers (`within_style_chem_pc1_influential_contrib.csv`: 42.59% Dim 1, 40.33% Dim 2)
+- [x] 5.4 Compare global (`RV = 0.3540`, `RV2 = 0.3521`) and within-style (`RV = 0.1565`, `RV2 = 0.1054`) on the exact same Q1 scale
+- [x] 5.5 Run 999 stratified within-style permutations with isolated seeds (`Z = 9.56`, `p = 0.001`) plus exploratory per-style RV for 13 styles with n >= 10 (`within_style_rv_by_style.csv`, Holm-adjusted)
+- [x] 5.6 Run sensitivity across 4 missing-data/style-size scenarios plus 4 re-standardized scenarios (`omit_influential_6`, raw-first `log1p_chemical`, `median_impute`, `drop_overall_barnyard` in `sensitivity_outliers_log.csv`)
+- [x] 5.7 Generate consistent Vietnamese figures (`ws01` through `ws08`) and sync report figures automatically
+- [x] 5.8 Answer Q2 in `results/within_style_mfa/tables/q2_summary.md` (zero hardcoding, explicit Module 02 dependency check)
 
-Outputs:
+## Review fixes (2026-12-16)
 
-- `results/mfa/tables/mfa_eigenvalues.csv`
-- `results/mfa/tables/mfa_group_contribution.csv`
-- `results/mfa/tables/mfa_rv_global.csv`
-- `results/mfa/tables/q1_summary.md`
+- [x] ANOVA: stratified bootstrap of Welch omega^2 reclassified as diagnostic only (upward bias reported: share above point estimate, bootstrap median, degenerate draws); Cohen 0.14 threshold compared only with classic omega^2 CI.
+- [x] PCA sensitivity: axis matching via Tucker congruence |phi| (`abs_phi_*` columns); supplementary-beer scenarios re-impute with active-beer means.
+- [x] MFA Q1 sensitivity: Tucker |phi| axis matching (`q1_sensitivity_axis_congruence.csv`); report now states that baseline Dim 2 vanishes when the 6 extremes are removed (or rank transform) and baseline Dim 3 becomes the new Dim 2.
+- [x] HCPC subsampling split into fixed-space auto-K, fixed-space K = 9, and refit-MFA K = 9; HCPC errors no longer swallowed.
+- [x] Per-style RV: added sensitivity on the pre-specified 6 PC1 outliers (n = 244) with Holm correction.
+- [x] LaTeX: Smilde (2009) renumbered to [8], `\include` -> `\input`, `phu-luc-b.tex` LF + `--`; Table 6.4 states winsor/rank apply to the 70 chemical variables only.
+- [x] Pipeline: orphan `Fig09_partial_axes.*` removed, Appendix A generated by `run_all.R`, permutation module stops on missing inputs.
+- [x] Q2 axis rotation (A1): added `within_style_sensitivity_axis_congruence.csv` and updated `q2_summary.md` + Ch. 7/8/9 to report Tucker congruence (`|phi| = 0.6974` on Dim 1, baseline Dim 2 vanishes, new Dim 2 = baseline Dim 3 at `|phi| = 0.8359`) instead of comparing unmatched Dim 1/2 across n = 250 and n = 244.
+- [x] Per-style RV (A2): pinned per-style seeds so unchanged styles keep identical p-values on the Q1 scale; exported re-standardized n = 244 sensitivity (noting Stout/Porter drop to RV = 0.4303, p_Holm = 0.270) and RV2 permutation cross-check.
+- [x] ANOVA effect-size consistency (A3): assigned `effect_size_label` from classic `omega2_anova`, restricted the gray Cohen >= 0.14 band in `anova_effect_sizes.png` to classic ANOVA rows, and unified Lambic pH rounding to `3,78`.
+- [x] Q1 extremes & composite `*_all` sensitivity (A4, A5.3): switched `extreme_values.csv` to two-sided squared-deviation detection, separated `omit_extreme_99pct_ss` (#151/#156 -> RV = 0.3363, RV2 = 0.3395), and added `drop_sensory_all` and `drop_all_overall_barnyard` (Q1 RV = 0.3630, Q2 RV = 0.1616) to Q1 and Q2 sensitivity tables.
+- [x] Visual & report polish (B1, B2, C, D2, D3): synced and embedded `anova_style_distributions.png` (18 figures total), added Brut to Ch. 5.3, fixed scree label overlaps, added `coord_equal()` and clean labels to PCA biplots, replaced 22-hue rainbow with 6 highlighted styles + grey in `mfa_individuals_dim1_dim2.png`, untangled `mfa_partial_axes` and added 2-panel zoom to `mfa_partial_individuals`, added concentric rings at `(0,0)` in `ws03`, tightened y-axis in `ws08`, set `boundary = 0` on non-negative histograms, fixed Appendix A/B/E numbering/dashes/references, removed duplicate/orphan outputs (`mfa_individuals.csv`, `partial_individuals_labelled.csv`, `Fig07/Fig08`, `variable_dictionary.csv`, empty `results/integrated/`), updated `02_init_renv.R` (`cluster`), `within_style_helpers.R` (`id_cols`), and stale docs (`crosswalk`, `member_2`, `member_3`, `member_4`).
 
-### Member 4 — Within-style MFA + robustness
+## Team membership note
 
-- [x] 5.1 Explain why Q2 uses within-style MFA and restricted permutations
-- [x] 5.2 Subtract style means and quantify remaining variation using the original Q1 standard deviations
-- [x] 5.3 Fit one MFA on all residuals and compare the two blocks' paired partial scores by axis
-- [x] 5.4 Compare global and within-style RV using the same Q1 beers, variables, imputation and scale
-- [x] 5.5 Run the within-style permutation test and document its exchangeability assumption
-- [x] 5.6 Compare Q1 imputation, style-mean imputation, complete cases and complete cases above the minimum style size
-- [x] 5.7 Discuss session effects, uneven style sizes and the limits of RV interpretation
-- [x] 5.8 Answer Q2 in the Vietnamese report and link its tables and figures
-
-Outputs:
-
-- `results/within_style_mfa/tables/within_style_variable_groups.csv`
-- `results/within_style_mfa/tables/within_style_block_inertia.csv`
-- `results/within_style_mfa/tables/within_style_mfa_eigenvalues.csv`
-- `results/within_style_mfa/tables/within_style_mfa_group_contribution.csv`
-- `results/within_style_mfa/tables/within_style_mfa_variable_contribution.csv`
-- `results/within_style_mfa/tables/within_style_mfa_partial_individuals.csv`
-- `results/within_style_mfa/tables/within_style_mfa_axis_agreement.csv`
-- `results/within_style_mfa/tables/rv_global_vs_within_style.csv`
-- `results/within_style_mfa/tables/permutation_test_summary.csv`
-- `results/within_style_mfa/tables/sensitivity_rv_scenarios.csv`
-- `results/within_style_mfa/tables/q2_summary.md`
-- `results/within_style_mfa/figures/ws01_rv_global_vs_within` … `ws08_axis_agreement` (PNG + PDF)
+- Confirmed final team roster on `baocao/Intro/bia.tex`: 3 active members (Nguyễn Minh Quang - 2470571, Nguyễn Đăng Khoa - 2570431, Nguyễn Phi Hào - 2570890). Trần Nguyễn Cẩm Nhung (MSHV 2470376), who appeared in the initial proposal, withdrew / did not participate in the project and is intentionally omitted from the final cover page.
 
 ## Validation
 
-- Last pipeline execution: success (`EXIT_CODE=0`)
-- Last data-contract test execution: success (`EXIT_CODE=0`), including Q1-scale RV and residual inertia, permutation p-value and ties, and partial-score agreement.
-- Note: MFA ellipse warnings appear for styles with too few points in the global MFA figure; analysis outputs are still generated.
-
-## Open items
-
-- [ ] Q1 RV (`results/mfa/tables/mfa_rv_global.csv`) is computed on unscaled values (0.268); on the Q1 MFA scale used by Q2 it is 0.354. Decide which value Q1 reports.
-- [ ] Module 05 (`src/permutation_sensitivity/`) still draws its own older-style histogram/sensitivity plots from the Q2 tables.
-- [ ] `config/variable_groups.yml` regex patterns are no longer used by any module (groups come from the processed block files).
+- Last pipeline execution: success (`EXIT_CODE=0`), zero warnings, 18 figures synced to `baocao/Images/`, Appendix A regenerated with Min/Max and unique subheadings via `scripts/99_pipeline/generate_appendix_a.R`.
+- Last data-contract test execution: success (`EXIT_CODE=0`), verifying Module 01 120-variable/69-missingness/3-negative-chemical-cell contracts, ID-free EDA tables and renamed mean-|r| heatmaps, ANOVA bootstrap CIs, exact PCA-vs-MFA `separate.analyses` eigenvalue parity, canonical MFA schemas, unified 6-outlier Q1/Q2 sensitivity, HCPC stability, df-adjusted within-style inertia, RV2, separated 6-PC1 contributions, and 13-style exploratory RV.
+- `renv::status()`: clean (`No issues found -- the project is in a consistent state.`).
+- LaTeX build: `baocao/main.tex` compiled via `pdflatex` (3 passes, zero overfull hboxes, zero undefined refs, 46 pages) into `baocao/Report/Report_GK5037_Nhom7.pdf`.
+- Git hygiene: redundant archives (`baocao.zip`, `code-20261214T235324Z-1-001.zip`) and `.DS_Store` removed; branch commit and merge to `main` left for manual user review.

@@ -1,5 +1,5 @@
-scenario,description,n_samples,n_styles,n_chem,n_sens,rv,rv_perm_mean,p_value_perm
-q1_imputation,"Baseline: Q1 data (global-mean imputed), style-centered, Q1 scale",250,22,70,50,0.15645225080416725,0.0830421194930733,0.001
-style_mean_impute,"Missing values imputed with style mean (residual 0), style-centered, Q1 scale",250,22,70,50,0.1556471670855121,0.08276150628769414,0.001
-complete_case,"Beers with any missing active value dropped, style-centered, Q1 scale",195,21,70,50,0.16964957746545553,0.10162457049693098,0.001
-complete_case_min_style,Complete cases in styles with at least 3 remaining beers,192,19,70,50,0.17088498582615166,0.1013484614485496,0.001
+scenario,description,n_samples,n_styles,n_chem,n_sens,rv,rv2,rv_perm_mean,rv_perm_sd,perm_z_score,p_value_perm
+q1_imputation,"Baseline: Q1 data (global-mean imputed), style-centered, Q1 scale",250,22,70,50,0.15645225080416725,0.10535869297215368,0.0830421194930733,0.00768057790881116,9.557891630378206,0.001
+style_mean_impute,"Missing values imputed with style mean (residual 0), style-centered, Q1 scale",250,22,70,50,0.1556471670855121,0.1047379545004298,0.08288939866168905,0.00761746067309076,9.551446544495484,0.001
+complete_case,"Beers with any missing active value dropped, style-centered, Q1 scale",195,21,70,50,0.16964957746545553,0.09792662445869224,0.10144458193625544,0.01057259389071854,6.451112776503767,0.001
+complete_case_min_style,Complete cases in styles with at least 3 remaining beers,192,19,70,50,0.17088498582615166,0.09905130123709462,0.10160516508438248,0.0105121838760474,6.5904308332759625,0.001

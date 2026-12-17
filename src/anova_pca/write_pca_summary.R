@@ -107,13 +107,13 @@ write_pca_summary <- function(path, res, retention, sensitivity, cross, cfg_pca)
     baseline = "Gốc (250 mẫu, thang chuẩn hóa)",
     top_dim1_beer_supplementary = sprintf("Đưa chai đóng góp nhiều nhất cho Dim 1 (`%s`) thành cá thể bổ sung", top1$beer_id),
     influential_beers_supplementary = sprintf("Đưa cả %d chai có ảnh hưởng lớn thành cá thể bổ sung", length(unique(infl$beer_id))),
-    log1p_skewed_concentrations = sprintf("log(1 + x) cho %d biến không âm, lệch phải (skewness > %s), trừ pH", max(sens_tbl$n_log_transformed_variables), fmt(cfg_pca$log_min_skewness, 0))
+    log1p_skewed_concentrations = sprintf("log(1 + x) trước khi điền trung bình trên thang log cho %d biến không âm, lệch phải (skewness > %s), trừ pH", max(sens_tbl$n_log_transformed_variables), fmt(cfg_pca$log_min_skewness, 0))
   )
   sens_rows <- unlist(lapply(names(scen_labels), function(nm) {
     s <- sens_tbl[sens_tbl$scenario == nm, ]
     if (nrow(s) == 0) return(NULL)
     sprintf("| %s | %d | %s | %s |", scen_labels[[nm]], s$n_active_beers[1],
-            paste(sprintf("Dim %d / %s", s$matched_dimension, fmt(s$abs_r_matched)), collapse = " · "),
+            paste(sprintf("Dim %d / %s", s$matched_dimension, fmt(s$abs_phi_matched)), collapse = " · "),
             pct(s$max_individual_contrib_pct_any_top_dims[1], 1))
   }))
   log1 <- scen("log1p_skewed_concentrations", 1)
@@ -132,10 +132,10 @@ write_pca_summary <- function(path, res, retention, sensitivity, cross, cfg_pca)
   n_z5 <- sum(z_top1 > 5)
   # Robustness of each chemical axis across all non-baseline scenarios.
   rob <- sens_tbl[sens_tbl$scenario != "baseline", ]
-  min_r <- tapply(rob$abs_r_matched, rob$baseline_dimension, min)
+  min_r <- tapply(rob$abs_phi_matched, rob$baseline_dimension, min)
   robust_dims <- as.integer(names(min_r)[min_r >= 0.9])
-  fragile <- rob[rob$abs_r_matched < 0.9, ]
-  fragile_txt <- paste(sprintf("Dim %d (|r| = %s khi %s)", fragile$baseline_dimension, fmt(fragile$abs_r_matched),
+  fragile <- rob[rob$abs_phi_matched < 0.9, ]
+  fragile_txt <- paste(sprintf("Dim %d (|φ| = %s khi %s)", fragile$baseline_dimension, fmt(fragile$abs_phi_matched),
                                ifelse(fragile$scenario == "influential_beers_supplementary", "bỏ các chai ảnh hưởng lớn",
                                       ifelse(fragile$scenario == "top_dim1_beer_supplementary", "bỏ chai cực đoan nhất", "biến đổi log"))),
                        collapse = "; ")
@@ -302,26 +302,26 @@ write_pca_summary <- function(path, res, retention, sensitivity, cross, cfg_pca)
     "",
     "## 3.9. Bổ sung: độ nhạy của PCA hóa học",
     "",
-    "Khi bỏ bớt mẫu hoặc đổi thang đo, các trục có thể đổi thứ tự. Vì vậy mỗi trục gốc được ghép với trục **giống nó nhất** trong PCA mới, đo bằng |r| giữa hai vectơ hệ số tải. Mỗi ô ghi `trục ghép được / |r|`; |r| gần 1 nghĩa là hướng của trục được giữ lại.",
+    "Khi bỏ bớt mẫu hoặc đổi thang đo, các trục có thể đổi thứ tự. Vì vậy mỗi trục gốc được ghép với trục **giống nó nhất** trong PCA mới, đo bằng hệ số tương đồng Tucker |φ| giữa hai vectơ hệ số tải (cosin không trừ trung bình, chuẩn mực để so trục PCA/FA). Mỗi ô ghi `trục ghép được / |φ|`; |φ| ≥ 0,95 nghĩa là hai trục gần như trùng hướng, |φ| < 0,85 là khác biệt rõ.",
     "",
     sprintf("| Kịch bản | Số mẫu dựng trục | Dim 1 · Dim 2 · Dim %d gốc → trục mới | Đóng góp lớn nhất của 1 chai (Dim 1–%d) |", cfg_pca$sensitivity_dims, cfg_pca$sensitivity_dims),
     "| --- | --- | --- | --- |",
     sens_rows,
     "",
-    sprintf("- **Bỏ chai cực đoan nhất**: Dim 1 vẫn tương tự (|r| = %s), nhưng chai kế tiếp lại đóng góp %s cho trục này.",
-            fmt(top1s$abs_r_matched), pct(top1s$max_individual_contrib_pct_matched, 1)),
-    if (nrow(infl1) > 0) sprintf("- **Bỏ cả %d chai có ảnh hưởng lớn** (%s mẫu): Dim 1 gốc **không còn tương ứng với trục nào** (|r| tốt nhất = %s, với Dim %d mới). Dim 1 mới chính là Dim 2 gốc (|r| = %s), tức trục cường độ lên men. Như vậy trục hợp chất vết gần như chỉ tồn tại nhờ %d chai này. Trong kịch bản này, Dim 3 mới lại bị một chai khác chi phối (%s).",
+    sprintf("- **Bỏ chai cực đoan nhất**: Dim 1 vẫn tương tự (|φ| = %s), nhưng chai kế tiếp lại đóng góp %s cho trục này.",
+            fmt(top1s$abs_phi_matched), pct(top1s$max_individual_contrib_pct_matched, 1)),
+    if (nrow(infl1) > 0) sprintf("- **Bỏ cả %d chai có ảnh hưởng lớn** (%s mẫu): Dim 1 gốc **không còn tương ứng với trục nào** (|φ| tốt nhất = %s, với Dim %d mới). Dim 2 gốc trở thành Dim %d mới (|φ| = %s), tức trục cường độ lên men. Như vậy trục hợp chất vết gần như chỉ tồn tại nhờ %d chai này. Trong kịch bản này, Dim %d mới lại bị một chai khác chi phối (%s).",
                                  length(unique(infl$beer_id)), pct(100 * length(unique(infl$beer_id)) / nrow(ch$inp$X), 1),
-                                 fmt(infl1$abs_r_matched), infl1$matched_dimension, fmt(infl2$abs_r_matched),
-                                 length(unique(infl$beer_id)), pct(infl1$max_individual_contrib_pct_matched, 1)) else NULL,
-    sprintf("- **Biến đổi log** cho các nồng độ lệch phải: Dim 1 vẫn giữ hướng (|r| = %s), nhưng một chai vẫn đóng góp %s. Log làm giảm ảnh hưởng của các chai cực đoan nhưng không loại bỏ được nó, nên kịch bản này **không** chứng minh rằng trục 1 tồn tại độc lập với các chai đó.",
-            fmt(log1$abs_r_matched), pct(log1$max_individual_contrib_pct_matched, 1)),
-    sprintf("- **Kết luận**: %s giữ hướng trong mọi kịch bản (|r| ≥ 0,9). Không vững: %s. Dim 1 là trục mô tả %d sản phẩm cá biệt, không phải cấu trúc chung của bia Bỉ. Các chai này là sản phẩm thật chứ không phải lỗi đo, nên phân tích chính vẫn giữ chúng, nhưng không nên diễn giải Dim 1 như một chiều hương vị chung.%s",
+                                 fmt(infl1$abs_phi_matched), infl1$matched_dimension, infl2$matched_dimension, fmt(infl2$abs_phi_matched),
+                                 length(unique(infl$beer_id)), infl1$matched_dimension, pct(infl1$max_individual_contrib_pct_matched, 1)) else NULL,
+    sprintf("- **Biến đổi log** cho các nồng độ lệch phải: Dim 1 vẫn giữ hướng (|φ| = %s), nhưng một chai vẫn đóng góp %s. Log làm giảm ảnh hưởng của các chai cực đoan nhưng không loại bỏ được nó, nên kịch bản này **không** chứng minh rằng trục 1 tồn tại độc lập với các chai đó.",
+            fmt(log1$abs_phi_matched), pct(log1$max_individual_contrib_pct_matched, 1)),
+    sprintf("- **Kết luận**: %s giữ hướng trong mọi kịch bản (|φ| ≥ 0,9). Không vững: %s. Dim 1 là trục mô tả %d sản phẩm cá biệt, không phải cấu trúc chung của bia Bỉ. Các chai này là sản phẩm thật chứ không phải lỗi đo, nên phân tích chính vẫn giữ chúng, nhưng không nên diễn giải Dim 1 như một chiều hương vị chung.%s",
             if (length(robust_dims) > 0) paste(sprintf("Dim %d", robust_dims), collapse = ", ") else "Không trục nào",
             fragile_txt, length(unique(infl$beer_id)),
             if (3 %in% fragile$baseline_dimension) " Dim 3 (độ chua) cũng nên được đọc thận trọng hơn Dim 2." else ""),
-    sprintf("- Khối cảm quan: bỏ chai đóng góp nhiều nhất cho Dim 1 không làm đổi các trục (|r| ≥ %s cho Dim 1–%d).",
-            fmt(min(sens_se$abs_r_matched), 3), cfg_pca$sensitivity_dims),
+    sprintf("- Khối cảm quan: bỏ chai đóng góp nhiều nhất cho Dim 1 không làm đổi các trục (|φ| ≥ %s cho Dim 1–%d).",
+            fmt(min(sens_se$abs_phi_matched), 3), cfg_pca$sensitivity_dims),
     "",
     "**Hệ quả cho MFA.** MFA gán cho mỗi biến của khối hóa học trọng số 1/λ₁ (tương đương chia dữ liệu cho √λ₁), mà λ₁ chính là eigenvalue của Dim 1 hóa học, tức trục bị vài chai chi phối. Do đó trọng số khối hóa học trong MFA cũng phụ thuộc một phần vào các chai đó. Nhóm MFA (Q1) nên nêu điều này khi diễn giải mức đóng góp của khối hóa học.",
     "",

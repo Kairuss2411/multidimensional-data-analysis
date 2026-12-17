@@ -1,0 +1,3 @@
+block,n_beers,n_variables,n_missing_cells_imputed,n_kaiser,n_parallel,n_broken_stick,pct_dim1,pct_dim2,pct_dim1_2,n_dims_50pct,n_dims_70pct
+chemical,250,70,69,19,9,5,14.806442219946263,12.524319713698416,27.33076193364468,7,16
+sensory,250,50,0,12,8,5,17.294994069019495,13.01752401664887,30.312518085668366,5,11

@@ -1,0 +1,70 @@
+\section{Phương pháp phân tích}
+
+\subsection{Chuẩn hóa dữ liệu và xây dựng ma trận phần dư}
+
+Do các biến trong khối hóa học có đơn vị đo và độ lớn rất khác nhau (từ mg/L, g/L, \% v/v đến pH và EBC), việc chuẩn hóa từng biến là điều kiện bắt buộc để tránh các biến có thang số lớn chi phối cấu hình hình học. Sau khi điền ô thiếu ở khối hóa học bằng trung bình biến, toàn bộ 120 biến thuộc cả hai khối được chuẩn hóa theo điểm $z$:
+\[
+z_{ij} = \frac{x_{ij} - \mu_j}{s_j},
+\]
+trong đó $x_{ij}$ là giá trị của sản phẩm $i$ trên biến $j$, còn $\mu_j$ và $s_j$ lần lượt là trung bình và độ lệch chuẩn toàn mẫu của biến $j$ trong dữ liệu Q1.
+
+Để trả lời câu hỏi Q2 về biến thiên nội nhóm, gọi $g(i)$ là chủng loại bia của sản phẩm $i$. Ma trận phần dư trên thang đo Q1 được xác định bằng cách trừ trung bình của biến đã chuẩn hóa trong chính chủng loại đó:
+\[
+w_{ij} = z_{ij} - \overline{z}_{g(i), j} = \frac{x_{ij} - \overline{x}_{g(i), j}}{s_j}.
+\]
+Giữ nguyên $s_j$ của Q1 giúp so sánh RV trước và sau khi trừ trung bình theo chủng loại trên cùng thang biến. Chia thêm cho độ lệch chuẩn phần dư sẽ đổi trọng số tương đối giữa các biến và có thể khuếch đại các biến có độ phân tán nội nhóm nhỏ. Khi chạy MFA trên phần dư, thiết lập \texttt{type = "c"} giữ các cột ở thang đo đã chọn. MFA tiếp tục tính trọng số của từng khối từ trị riêng lớn nhất của chính khối phần dư. Sự tương ứng giữa hai quy trình Q1 và Q2 được tổng hợp trong Bảng~\ref{tab:method-q1-q2}.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Đối chiếu quy trình tiền xử lý và cân bằng khối giữa MFA toàn cục (Q1) và MFA phần dư (Q2)}
+\label{tab:method-q1-q2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Công đoạn & \color{white}\bfseries MFA toàn cục (Q1) & \color{white}\bfseries MFA trên phần dư (Q2) \\
+Xử lý ô thiếu & Điền trung bình toàn mẫu & Dùng chung bảng đã điền của Q1 \\
+Căn tâm dữ liệu & Trừ trung bình toàn mẫu & Trừ trung bình theo từng chủng loại \\
+Thang đo biến & Chia cho độ lệch chuẩn $s_j$ toàn mẫu & Giữ nguyên độ lệch chuẩn $s_j$ của Q1 \\
+Cân bằng khối MFA & Chia theo $\sqrt{\lambda_1}$ của từng khối chuẩn hóa & Chia theo $\sqrt{\lambda_1}$ của từng khối phần dư \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Phân tích thành phần chính (PCA) từng khối}
+
+PCA được thực hiện riêng trên 70 biến hóa học và 50 biến cảm quan đã chuẩn hóa [3]. Báo cáo đối chiếu phổ trị riêng với ngưỡng tham chiếu từ phân tích song song của Horn (500 lượt hoán vị độc lập theo cột, phân vị 95\%) [4], tiêu chí Kaiser ($\lambda > 1$) và mô hình que gãy. Điểm gãy trên biểu đồ scree và khả năng diễn giải hệ số tải giúp chọn các trục trình bày chi tiết.
+
+Khi đọc các trục PCA, mức đóng góp (\%) của từng biến giúp nhận diện những chỉ tiêu nào tạo nên trục, còn hệ số tải có dấu cho biết chiều hướng đồng biến hay đối nghịch giữa chúng. Đồng thời, kiểm tra mức đóng góp của từng cá thể (ngưỡng 5\%, gấp 12,5 lần mức đồng đều $100/250 = 0{,}4\%$) giúp sớm phát hiện trường hợp một trục bị chi phối bởi một vài sản phẩm cá biệt thay vì đại diện cho xu hướng chung của toàn mẫu. Bởi vì hai trục đầu chỉ là một mặt phẳng chiếu nén, các kết luận về bản chất trục luôn được đối chiếu chéo với chất lượng biểu diễn ($\cos^2$), phân tích độ nhạy khi loại cá thể cực đoan hoặc biến đổi $\log(1+x)$, và độ gắn kết với chủng loại bia ($\eta^2$). Trong phân tích độ nhạy (PCA và MFA), mỗi trục gốc được ghép với trục mới bằng \textbf{hệ số tương đồng Tucker} $\phi(u,v)=\sum_j u_j v_j/\sqrt{\sum_j u_j^2\sum_j v_j^2}$ giữa hai vectơ hệ số tải (cosin không trừ trung bình, chuẩn mực để so trục thành phần chính); $|\phi|\ge 0{,}95$ coi là gần như trùng hướng, $|\phi|<0{,}85$ là khác biệt rõ. Khi cá thể bị đưa ra làm bổ sung hoặc bị loại, ô thiếu được điền lại bằng trung bình của các cá thể hoạt động.
+
+\subsection{Phân tích nhân tố đa khối (MFA) và hệ số RV}
+
+MFA mở rộng PCA để phân tích đồng thời nhiều bảng biến đo trên cùng một tập sản phẩm [5], được triển khai bằng gói \texttt{FactoMineR} [6] với thiết lập \texttt{type = c("s", "s")} trên dữ liệu đã điền thiếu (chuẩn hóa nội bộ theo quy ước $1/n$ giống \texttt{FactoMineR::PCA}, nhờ đó trị riêng $\lambda_1$ trong \texttt{MFA\$separate.analyses} khớp tuyệt đối với PCA từng khối: $10{,}3645$ ở hóa học và $8{,}6475$ ở cảm quan). Phương pháp lấy trị riêng thứ nhất $\lambda_1$ của từng khối rồi chia các biến của khối cho $\sqrt{\lambda_1}$, tương đương gán trọng số cột $1/\lambda_1$ và đưa quán tính lớn nhất theo một hướng của mỗi khối về 1 trước khi ghép.
+
+Trên mỗi chiều MFA, đóng góp của các khối cộng lại bằng 100\% và cho biết mức tham gia của từng khối vào việc hình thành trục. Mức tương ứng ở cấp sản phẩm được đánh giá bằng tương quan Pearson giữa hai bộ điểm chiếu riêng phần, ghép theo cùng sản phẩm. Biểu đồ trục riêng phần bổ sung thông tin về mức tương ứng giữa các PC của từng khối và các chiều MFA.
+
+Ở cấp độ cấu hình tổng thể, sự đồng thuận giữa ma trận hóa học $X$ và ma trận cảm quan $Y$ (đều đã chuẩn hóa và căn tâm) được đo bằng hệ số RV của Robert và Escoufier [7]:
+\[
+\mathrm{RV}(X, Y) = \frac{\mathrm{tr}(AB)}{\sqrt{\mathrm{tr}(A^2)\,\mathrm{tr}(B^2)}}, \quad \text{với } A = XX^{\mathsf{T}},\; B = YY^{\mathsf{T}}.
+\]
+Hệ số RV nằm trong đoạn $[0,1]$ và đo độ tương đồng cosin giữa hai ma trận Gram $A$ và $B$ của dữ liệu đã căn tâm. Nhân toàn khối với một hằng số dương (chẳng hạn $1/\sqrt{\lambda_1}$ trong MFA) giữ nguyên RV, còn chuẩn hóa từng biến lại làm thay đổi trọng số giữa các biến. Vì khối hóa học chứa các đơn vị chênh lệch hàng nghìn lần (từ pH đến mg/L), mọi giá trị RV trong báo cáo đều được tính nhất quán trên \textbf{dữ liệu đã chuẩn hóa} thay vì đơn vị đo thô. Do RV cổ điển có mức nền dương phụ thuộc vào cỡ mẫu $n$ và số chiều, báo cáo bổ sung song song \textbf{hệ số RV hiệu chỉnh ($\mathrm{RV}_2$)} của Smilde và cộng sự [8], tính bằng cách đặt đường chéo của hai ma trận Gram $A, B$ về 0 trước khi lấy cosin, nhằm cho phép đối chiếu công bằng giữa các tập con có cỡ mẫu khác nhau (như $n=250$ với $n=195$). Giá trị $p$ tiệm cận của RV [9] chỉ mang tính tham khảo cho tập mẫu gộp vì giả định mọi quan sát có thể hoán đổi toàn cục, bỏ qua phân tầng chủng loại.
+
+\subsection{Kiểm định Welch/ANOVA, hiệu chỉnh Holm và kích thước hiệu ứng}
+\label{sec:method-anova}
+
+Để kiểm chứng giả thuyết nền rằng ranh giới chủng loại tạo ra sự phân hóa rõ rệt ở cả hai khối đo, phân tích đơn biến so sánh trung bình giữa các chủng loại trên bốn chỉ tiêu đại diện xác định trước: \texttt{ethanol..v.v.}, \texttt{pH} (hóa học) và \texttt{bitternes}, \texttt{body} (cảm quan). Phân tích chính khảo sát 243 sản phẩm thuộc 20 chủng loại có ít nhất 5 mẫu nhằm bảo đảm khả năng ước lượng phương sai trong từng nhóm, sau đó chạy lại trên toàn bộ 250 sản phẩm (22 nhóm) để kiểm tra độ nhạy.
+
+Do cỡ mẫu nhóm chênh lệch mạnh (từ 5 đến 31) và phương sai có thể không đồng nhất, Welch ANOVA [10] được chọn trước làm kiểm định chính theo khuyến nghị của Delacre và cộng sự [11]. Đồ thị Q--Q và Shapiro--Wilk mô tả phân phối phần dư gộp. Kiểm định Levene theo trung vị (Brown--Forsythe [12]) đánh giá sự đồng nhất phương sai, đi kèm mô phỏng 5.000 lần tỷ số SD lớn nhất/nhỏ nhất dưới giả thuyết phương sai bằng nhau với đúng cơ cấu cỡ nhóm quan sát. ANOVA cổ điển và Kruskal--Wallis được báo cáo song song để đối chiếu. Giá trị $p$ của bốn chỉ tiêu được hiệu chỉnh Holm riêng cho từng loại kiểm định [13].
+
+Về kích thước hiệu ứng, báo cáo sử dụng gói \texttt{effectsize} [14] để tính $\eta^2$, $\omega^2$ cổ điển (kèm khoảng tin cậy 95\% từ phân phối $F$ không trung tâm) và $\varepsilon^2$ của Kruskal--Wallis. Riêng $\omega^2_{\text{Welch}} = (k-1)(F_W-1)/[(k-1)(F_W-1)+N]$ được tính trực tiếp từ thống kê Welch $F_W$ kèm khoảng tin cậy 95\% xấp xỉ theo phương pháp tham số không trung tâm của Steiger [15]. Do quy đổi $\lambda/(\lambda+N)$ theo cỡ mẫu chưa trọng số $N$ chỉ mang tính xấp xỉ dưới phương sai không đồng nhất, nghiên cứu chạy thêm \textbf{bootstrap phân tầng theo chủng loại} (2.000 lượt tái chọn mẫu có hoàn lại trong từng nhóm) chỉ với vai trò chẩn đoán: khi tái chọn mẫu trong các nhóm 5--8 mẫu, phương sai nội nhóm $s_i^{*2}$ thường xẹp gần 0, trọng số Welch $n_i/s_i^{*2}$ thổi phồng $F_W^*$, nên khoảng phân vị bootstrap bị chệch lên và không có độ phủ 95\% hợp lệ. Khoảng tin cậy được báo cáo là khoảng Steiger. Ngưỡng Cohen (0,01/0,06/0,14) chỉ được đối chiếu với $\eta^2$ và $\omega^2$ cổ điển (tỉ lệ phương sai); $\omega^2_{\text{Welch}}$ dùng trọng số $n_i/s_i^2$ nên không cùng thang (có thể vượt $\eta^2$). Trên biểu đồ phân bố nhóm của ANOVA (Hình~\ref{fig:anova-styles}), khoảng tin cậy 95\% quanh trung bình mỗi chủng loại sử dụng phân vị Student $t_{0{,}975;\,n_i-1}\cdot \mathrm{SE}_i$ thay cho hệ số chuẩn 1,96 nhằm bảo đảm độ chính xác ở các chủng loại cỡ nhỏ ($n_i = 5$--$6$).
+
+\subsection{Phân tích nội nhóm, hoán vị phân tầng và phân tích độ nhạy}
+\label{sec:method-permutation}
+
+Cách tiếp cận loại bỏ hiệu ứng trung bình theo nhóm (within-class analysis) xuất phát từ khung phân tích dữ liệu sinh thái và đa biến của Dolédec và Chessel [16]. Ngay cả dưới giả thuyết không có liên hệ, hệ số RV vẫn mang giá trị dương phụ thuộc vào cỡ mẫu và số chiều [9]. Để xây dựng mức tham chiếu đúng cấu trúc phân tầng cho Q2, mỗi lượt hoán vị giữ nguyên khối hóa học và xáo toàn bộ hồ sơ cảm quan của từng sản phẩm trong chính chủng loại của nó. Phép xáo bảo toàn cấu trúc tương quan nội khối và chỉ phá vỡ sự bắt cặp giữa hai khối trong từng nhóm. Dưới giả thuyết không, các hồ sơ cảm quan phải có thể hoán đổi trong từng chủng loại; các phụ thuộc theo buổi nếm, nếu có, sẽ ảnh hưởng đến giả định này.
+
+Với $B = 999$ lượt hoán vị (mỗi kịch bản dùng một hạt giống cô lập phát sinh từ \texttt{20261203} để thứ tự kịch bản không làm thay đổi phân phối hoán vị của kịch bản khác), giá trị $p$ một phía được tính theo công thức Phipson và Smyth [17]: $p = (1 + b)/(B + 1)$, kèm điểm chuẩn hóa hoán vị $Z = (\mathrm{RV}_{\text{obs}} - \overline{\mathrm{RV}}_{\text{perm}})/s_{\text{perm}}$ để so sánh cường độ tín hiệu xuyên suốt các cỡ mẫu. Trong các kịch bản biến đổi phi tuyến hoặc bền vững ($\log(1+x)$, Winsorize 1\%--99\%, biến đổi hạng), phép biến đổi luôn được thực hiện \textbf{trên dữ liệu gốc trước khi điền ô thiếu} trên thang đã biến đổi, tránh sai lệch do trung bình số học bị kéo bởi cực trị (như ở biến \texttt{X3.methylbutanal}). Độ vững của Q2 được kiểm tra trên bốn kịch bản dữ liệu thiếu/cỡ nhóm (giữ thang Q1), sáu kịch bản chuẩn hóa lại (loại 6 mẫu hóa học cực đoan, $\log(1+x)$, điền trung vị, loại \texttt{overall}/\texttt{barnyard}, loại 6 biến tổng hợp \texttt{*\_all}, và loại đồng thời cả tám biến cảm quan này; có ghép trục bằng hệ số Tucker $|\phi|$), kèm phân tích thăm dò RV riêng cho 13 chủng loại có $n \ge 10$ (hiệu chỉnh Holm, đối chiếu bổ trợ với thang chuẩn hóa lại trên $n=244$ và kiểm định hoán vị trên $\mathrm{RV}_2$).
+
+\subsection{Phân cụm phân cấp thăm dò HCPC và đánh giá độ ổn định}
+\label{sec:method-hcpc}
+
+Để khảo sát cấu trúc phân nhóm tự nhiên trên không gian tích hợp mà không đưa nhãn chủng loại vào đầu vào, báo cáo chạy phân cụm phân cấp trên thành phần chính (HCPC) bằng \texttt{FactoMineR} [6, 18]. Thuật toán áp dụng tiêu chuẩn Ward trên khoảng cách Euclidean của \textbf{5 chiều đầu MFA toàn cục} (giải thích 39,97\% quán tính), cắt cây tự động theo độ lợi quán tính (\texttt{nb.clust = -1}) rồi củng cố bằng k-means. Thực hiện đúng cam kết đánh giá độ ổn định của đề cương, chất lượng và độ bền vững của phân hoạch được định lượng đồng thời qua bốn thước đo: (1) hệ số silhouette trung bình trên không gian 5 chiều; (2) chỉ số Adjusted Rand Index (ARI) đối chiếu phân hoạch khi loại 6 mẫu ngoại lai ($n=244$) so với phân hoạch gốc; (3) độ nhạy khi mở rộng số chiều giữ lại lên $8$ chiều (50,18\% quán tính) và $10$ chiều (54,39\% quán tính); và (4) ổn định tái chọn mẫu con 80\% không hoàn lại qua 200 lượt (ARI trung bình và khoảng tứ phân vị), tách thành ba thiết kế để không trộn hai nguồn bất ổn: (4a) chỉ bước phân cụm trên không gian MFA cố định (trục dựng từ đủ 250 mẫu) với số cụm tự động; (4b) như (4a) nhưng cố định số cụm $K=9$; và (4c) điền thiếu và chạy lại MFA trên từng mẫu con, cố định $K=9$. Chỉ số ARI đối chiếu với 22 chủng loại bia được báo cáo song song để đo mức độ trùng khớp với phân loại thương mại.

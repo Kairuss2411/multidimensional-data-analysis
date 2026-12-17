@@ -1,0 +1,140 @@
+\section{Dữ liệu và tiền xử lý}
+
+\subsection{Nguồn gốc, cấu trúc tệp nguồn và tính toàn vẹn}
+
+Nghiên cứu sử dụng bộ dữ liệu công khai lưu trữ trên Zenodo [2] đi kèm bài báo trên \textit{Nature Communications} của Schreurs và cộng sự [1], phát hành theo giấy phép Creative Commons Attribution 4.0 International (CC BY 4.0). Trong phạm vi học phần, nguồn dữ liệu này đáp ứng trọn vẹn điều kiện có hai quy trình đo đạc độc lập (hóa học thiết bị và cảm quan hội đồng) thực hiện song song trên cùng một tập sản phẩm thực tế, thay vì chỉ cung cấp một bảng thuộc tính đơn lẻ. Thông tin xác minh tệp nguồn được tổng hợp trong Bảng~\ref{tab:data-provenance}.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Thông tin nguồn gốc và kiểm tra toàn vẹn tệp dữ liệu gốc}
+\label{tab:data-provenance}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}X@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Thuộc tính dữ liệu & \color{white}\bfseries Thông tin xác minh \\
+Tệp nguồn chính & \texttt{Supplemental Files and Figure source files.xlsx} \\
+Bản ghi lưu trữ & Zenodo, phiên bản v3, DOI: 10.5281/zenodo.10653704 \\
+Mã kiểm tra toàn vẹn (MD5) & \texttt{52645e38d90aafda272532e19e2fea1c} \\
+Bảng dữ liệu hóa học & Sheet \texttt{Calibrated chemical dataset} \\
+Bảng dữ liệu cảm quan & Sheet \texttt{Supplementary File S4} \\
+Giấy phép sử dụng & Creative Commons Attribution 4.0 (CC BY 4.0) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tệp dữ liệu làm việc được đối chiếu khớp MD5 với phiên bản gốc trên Zenodo (không bao gồm dữ liệu đánh giá cộng đồng từ RateBeer do không nằm trong mục tiêu đối chiếu cảm quan chuyên gia). Từ tệp nguồn, hai bảng hóa học và cảm quan được đọc với tham số nhận diện đầy đủ cả chuỗi \texttt{"NA"} lẫn ô rỗng để tránh ép nhầm cột số thành chuỗi ký tự, sau đó ghép nối phục vụ toàn bộ chuỗi phân tích tái lập.
+
+\subsection{Cấu trúc bảng dữ liệu và căn chỉnh khóa sản phẩm}
+
+Cấu trúc kích thước của hai bảng nguồn và ma trận tích hợp được tổng hợp trong Bảng~\ref{tab:data-structure}.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Cấu trúc số dòng và số cột của các bảng dữ liệu phân tích}
+\label{tab:data-structure}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Bảng dữ liệu & \color{white}\bfseries Số sản phẩm & \color{white}\bfseries Tổng số cột & \color{white}\bfseries Biến đo chủ động \\
+Khối hóa học & 250 & 73 & 70 \\
+Khối cảm quan & 250 & 53 & 50 \\
+Bảng tổng hợp chuẩn (\texttt{master\_dataset.csv}) & 250 & 123 & 120 \\
+Ma trận MFA tích hợp (\texttt{mfa\_analysis\_dataset.csv}) & 250 & 122 & 120 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cả hai bảng nguồn đều chứa đúng 250 sản phẩm bia thương mại cùng 3 cột thông tin chung gồm mã số sản phẩm (\texttt{beer}, từ 1 đến 250), khóa ghép nối (\texttt{beer\_id}) và nhãn phân loại chủng loại bia (\texttt{tasting\_category\_fine}). Quá trình ghép nối theo khóa \texttt{beer\_id} kiểm chứng tự động hai bảng khớp hoàn toàn một-một trên cả 250 dòng, không có khóa trùng lặp và thống nhất tuyệt đối về mã \texttt{beer} lẫn nhãn chủng loại ở mọi sản phẩm. Hai cột định danh (\texttt{beer}, \texttt{beer\_id}) được loại bỏ tường minh khỏi mọi phép tính thống kê mô tả, ma trận tương quan, PCA và MFA, chỉ giữ đúng 70 biến hóa học và 50 biến cảm quan làm biến chủ động.
+
+\paragraph{Đặc điểm mẫu và tính đại diện}
+
+Tập mẫu phản ánh trực tiếp danh mục 250 sản phẩm bia thương mại Bỉ trong thiết kế nghiên cứu gốc. Vì số lượng sản phẩm phân bố không đều giữa 22 chủng loại, các kết quả tính gộp trên toàn mẫu (như PCA và MFA toàn cục) tự nhiên chịu ảnh hưởng mạnh hơn từ những chủng loại bia phổ biến có cỡ mẫu lớn.
+
+\subsection{Định nghĩa hai khối biến và lưu ý thuật ngữ}
+
+Vai trò phân tích và bản chất đo lường của từng nhóm biến được tóm tắt trong Bảng~\ref{tab:data-blocks}.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Định nghĩa các khối biến và vai trò trong quy trình phân tích}
+\label{tab:data-blocks}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}X@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Nhóm biến & \color{white}\bfseries Vai trò phân tích & \color{white}\bfseries Chỉ tiêu tiêu biểu & \color{white}\bfseries Bản chất đo lường \\
+Hóa học (70 biến) & Chủ động, định lượng & Ethanol, pH, glycerol, các ester, acid hữu cơ, \texttt{bitterness} & Hàm lượng hóa chất và chỉ số lý hóa hiệu chuẩn bằng thiết bị. \\
+Cảm quan (50 biến) & Chủ động, định lượng & Nhóm hương malt, hoa bia, ester, \texttt{bitternes}, \texttt{body} & Điểm đánh giá chuẩn hóa tổng hợp từ hội đồng nếm. \\
+Chủng loại (22 nhóm) & Biến phân tầng & Blond, Tripel, Strong ale, Lambic, Fruitbeer & Nhãn phân loại dùng để diễn giải và trừ trung bình nhóm, không dựng trục. \\
+Định danh & Khóa truy xuất & \texttt{beer}, \texttt{beer\_id} & Dùng để ghép hai khối, loại khỏi tính toán EDA và đa biến. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong bộ dữ liệu gốc có một số cặp biến mang tên gần tương tự nhưng thuộc hai hệ đo khác nhau. Cụ thể, \texttt{bitterness} trong khối hóa học phản ánh độ đắng đo bằng thiết bị phân tích, trong khi \texttt{bitternes} (giữ nguyên chính tả của bảng gốc) thuộc khối cảm quan và biểu thị cảm nhận vị đắng của người nếm. Tương tự, \texttt{ethanol..v.v.} là nồng độ cồn thực đo, còn \texttt{alcohol} là cảm nhận độ cồn trên giác quan. Để bảo đảm đối chiếu đúng đề cương, phân tích Welch/ANOVA sử dụng cặp hóa học (\texttt{ethanol..v.v.}, \texttt{pH}) và cặp cảm quan (\texttt{bitternes}, \texttt{body}).
+
+\subsection{Kiểm soát chất lượng, dị thường cấu trúc và xử lý dữ liệu thiếu}
+
+Kết quả kiểm tra chất lượng trên toàn bộ 120 biến chủ động được tóm tắt trong Bảng~\ref{tab:data-qc}.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Tổng hợp kết quả kiểm soát chất lượng dữ liệu đầu vào}
+\label{tab:data-qc}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.56\linewidth}>{\raggedright\arraybackslash}X@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Tiêu chí kiểm tra chất lượng & \color{white}\bfseries Kết quả ghi nhận \\
+Số ô thiếu ở khối hóa học (trên 17/70 biến) & 69 / 17.500 ô (0,39\%) \\
+Số ô thiếu ở khối cảm quan & 0 / 12.500 ô (0,00\%) \\
+Số sản phẩm thiếu ít nhất một chỉ tiêu hóa học & 55 / 250 sản phẩm (22,0\%) \\
+Số sản phẩm đầy đủ cả hai khối & 195 / 250 sản phẩm (78,0\%) \\
+Biến thiếu nhiều nhất & \texttt{CO2.PSI.} (39 ô thiếu, chiếm 15,6\% số bia) \\
+Giá trị âm bất thường ở khối hóa học & 3 ô trên 2 biến (\texttt{betaglucan.mg.L.}, \texttt{unfermentables}) \\
+Biến có phương sai bằng 0 sau tiền xử lý & 0 biến ở cả hai khối \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mặc dù tỷ lệ ô thiếu trên toàn khối hóa học rất thấp (0,39\%), các giá trị thiếu lại rải trên 55 sản phẩm khác nhau (tương đương 22\% số mẫu), chủ yếu tập trung ở chỉ tiêu áp suất khí hòa tan \texttt{CO2.PSI.} (39/69 ô thiếu). Do đó, nếu loại bỏ hoàn toàn các dòng thiếu dữ liệu thì mẫu nghiên cứu sẽ mất hơn một phần năm số lượng sản phẩm, làm biến dạng cấu trúc các chủng loại nhỏ.
+
+Để bảo toàn đủ 250 cặp sản phẩm đồng bộ cho MFA toàn cục và làm đường cơ sở cho Q2, phương án chính điền các ô thiếu bằng trung bình toàn mẫu của từng biến. Đối với các phân tích Welch/ANOVA trên bốn chỉ tiêu cốt lõi, dữ liệu thực quan sát hoàn toàn không có ô thiếu nào. Ảnh hưởng của phương pháp điền thiếu lên kết luận Q2 được kiểm tra kỹ lưỡng ở Mục~\ref{sec:within-sensitivity} thông qua đối chiếu với phương án điền theo trung bình từng chủng loại và tập mẫu đầy đủ (195 sản phẩm).
+
+\paragraph{Ghi nhận các dị thường cấu trúc và dư thừa biến từ dữ liệu nguồn}
+Kiểm tra rà soát theo đề cương phát hiện bốn đặc điểm cấu trúc cần lưu ý khi diễn giải PCA và MFA:
+\begin{itemize}
+  \item \textbf{Cặp biến cảm quan gần trùng lặp:} \texttt{stale\_hops} (hoa bia cũ) và \texttt{barnyard} (mùi chuồng trại) có tương quan rất cao cả về tuyến tính lẫn hạng ($r = 0{,}979$, $\rho = 0{,}966$). Trong phân tích chuẩn hóa, cặp biến này tương đương một thông tin được tính trọng số gần gấp đôi; nhóm giữ nguyên cấu trúc bảng nguồn theo quy định tái lập nhưng ghi nhận đây là giới hạn của khối cảm quan.
+  \item \textbf{Biến tổng hợp và biến thị hiếu trong khối hoạt động:} Sáu chỉ tiêu tổng hợp \texttt{A\_*\_all} và \texttt{F\_*\_all} đồng thời xuất hiện cùng các chỉ tiêu thành phần của chúng (tương quan cao với trung bình các thuộc tính con), biến \texttt{kcalperc} tương quan mạnh với \texttt{ethanol..v.v.}, và biến \texttt{overall} mang tính đánh giá tổng thể/thị hiếu hơn là thuộc tính mô tả thuần túy. Tất cả đều được giữ nguyên để bảo toàn trọn vẹn tập biến của bài báo gốc.
+  \item \textbf{Cực trị đơn biến cực mạnh ở khối hóa học:} Có 39/70 biến hóa học có độ lệch (skewness) lớn hơn 3 (so với chỉ 6/50 ở khối cảm quan). Đáng chú ý nhất, ở biến \nolinkurl{X2.methyltetrahydrofuran.3.one}, riêng sản phẩm mã \texttt{\#156} (Kriek) có giá trị $12.596{,}4$ (so với giá trị lớn thứ hai $76{,}8$ và trung vị $0{,}053$), chiếm tới 99,59\% tổng bình phương sai lệch của biến; ở biến \nolinkurl{X.E..beta.damascenone}, sản phẩm mã \texttt{\#151} (Faro) có giá trị $5.991{,}0$ (so với lớn thứ hai $113{,}7$), chiếm 99,52\% tổng bình phương. Tương tự, mẫu Fruitbeer \texttt{\#177} chiếm 87,65\% tổng bình phương của \texttt{E.caryophyllene} và 79,60\% của \texttt{Z.nerolidol}. Các sản phẩm này đều là sản phẩm thương mại thật nên vẫn giữ trong mô hình chính, nhưng tác động của chúng lên PCA, MFA (Q1) và Within-style MFA (Q2) được kiểm tra tường minh bằng phân tích độ nhạy.
+  \item \textbf{Giá trị hiệu chuẩn âm ở hai biến hóa học:} Kiểm tra miền vật lý (\nolinkurl{data/metadata/chemical_negative_values.csv}) phát hiện 3 giá trị âm trong bảng hóa học hiệu chuẩn gốc: \texttt{betaglucan.mg.L.} bằng $-2{,}0$ mg/L ở hai mẫu \texttt{\#18} (Lambic) và \texttt{\#134} (Strong ale), và \texttt{unfermentables} bằng $-16{,}755$ ở mẫu \texttt{\#116} (Lambic). Về mặt vật lý, nồng độ không thể âm; các giá trị này là hệ quả ngoại suy đường chuẩn hoặc phép trừ thành phần trong bảng dữ liệu gốc của Schreurs và cộng sự [1]. Để bảo toàn nguyên vẹn tệp nguồn và khả năng tái lập, nhóm giữ nguyên các giá trị hiệu chuẩn này trong phân tích chính, báo cáo rõ cột Min/Max trong Phụ lục A, đồng thời loại tường minh hai biến này khỏi kịch bản biến đổi $\log(1+x)$ (vốn chỉ áp dụng cho biến không âm có độ lệch phải lớn hơn 1).
+\end{itemize}
+
+{\small\itshape Phụ lục A cung cấp bảng thống kê mô tả chi tiết (gồm cả giá trị Min và Max) cho toàn bộ 120 biến trước bước điền thiếu.\par}
+
+\subsection{Phân bố cỡ mẫu theo 22 chủng loại bia}
+
+Phân bố số lượng sản phẩm trên 22 chủng loại bia được liệt kê trong Bảng~\ref{tab:style-counts}.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Phân bố số lượng sản phẩm theo 22 chủng loại bia ($n = 250$)}
+\label{tab:style-counts}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xr>{\raggedright\arraybackslash}Xr@{}}
+\rowcolor{ReportBlue} \color{white}\bfseries Chủng loại bia & \color{white}\bfseries $n$ & \color{white}\bfseries Chủng loại bia & \color{white}\bfseries $n$ \\
+Blond & 31 & Kriek & 10 \\
+Tripel & 28 & Saison & 10 \\
+Strong ale & 18 & Christmas & 9 \\
+Hoppy & 17 & Low/No alcohol & 8 \\
+Stout/Porter & 13 & Fruitbeer & 8 \\
+Wheat & 12 & West Flanders ale & 7 \\
+Amber & 12 & Brett/cofermented & 6 \\
+Brown & 12 & Flanders old brown & 5 \\
+Pils/Lager & 11 & Scotch & 5 \\
+Lambic & 11 & Brut & 4 \\
+Dubbel & 10 & Faro & 3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Quy mô các chủng loại chênh lệch đáng kể từ 3 đến 31 mẫu: riêng hai nhóm lớn nhất là Blond (31) và Tripel (28) đã chiếm gần một phần tư tổng số mẫu, trong khi hai nhóm nhỏ nhất là Brut (4) và Faro (3). Sự chênh lệch cỡ nhóm này tác động trực tiếp đến hai khía cạnh phân tích: thứ nhất, ước lượng phương sai ở nhóm quá nhỏ kém ổn định, nên phân tích Welch/ANOVA chính thức lọc 20 chủng loại có từ 5 mẫu trở lên (243 sản phẩm) và kiểm tra lại độ nhạy trên đủ 22 nhóm; thứ hai, trong kịch bản lọc mẫu đủ dữ liệu cho Q2 (195 sản phẩm), toàn bộ 4 mẫu Brut đều thiếu \texttt{CO2.PSI.} nên bị loại khỏi tập con, còn nhóm Kriek chỉ giữ lại 1 mẫu duy nhất (có phần dư nội nhóm bằng 0). Vì vậy, phân tích chính của Q1 và Q2 vẫn ưu tiên sử dụng đầy đủ 250 sản phẩm thuộc 22 chủng loại.

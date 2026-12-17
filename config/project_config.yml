@@ -28,6 +28,28 @@ analysis:
   permutation:
     n_perm: 999
   p_adjust_method: "holm"
+  mfa:
+    ncp: 5
+    partial_plot_top_individuals: 15
+    sensitivity_top_dim2_n: 6
+    sensitivity_extreme_single_var_n: 4
+    sensitivity_extreme_pct_ss_threshold: 99
+    hcpc:
+      stability_n_subsamples: 200
+      stability_subsample_frac: 0.8
+      sensitivity_ncp:
+        - 5
+        - 8
+        - 10
+  within_style:
+    ncp: 10
+    influential_contrib_pct: 5
+    per_style_min_n: 10
+  sensitivity:
+    drop_sensory_vars:
+      - "overall"
+      - "barnyard"
+    drop_sensory_all_suffix: "_all"
   anova:
     # Pre-specified indicators (proposal 5.3: ethanol, pH, bitter taste, body).
     # `bitternes` is the sensory bitter-taste score (source spelling); the
@@ -50,6 +72,9 @@ analysis:
     # Simulations of the max/min style SD ratio under equal variances, used to
     # show how large the ratio gets by chance with these style sizes.
     n_sd_ratio_sim: 5000
+    # Stratified bootstrap replications to cross-check the approximate
+    # noncentral-F confidence interval of Welch omega^2.
+    n_boot_ci: 2000
   # Member 2 figures (ANOVA, PCA) are labelled in Vietnamese. showtext draws
   # text as outlines so PNG and PDF keep the diacritics on any machine; the
   # first installed family in this list is used.

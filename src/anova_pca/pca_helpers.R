@@ -218,41 +218,54 @@ cross_block_correlation <- function(pca_a, pca_b, n_dims) {
 # where the value range and metadata justify it): non-negative, right-skewed
 # beyond `log_min_skewness`, and not already on a log scale (`log_exclude`).
 log_eligible <- function(X, cfg_pca) {
-  skew <- vapply(X, function(x) mean((x - mean(x))^3) / stats::sd(x)^3, numeric(1))
-  nonneg <- vapply(X, function(x) min(x) >= 0, logical(1))
-  nonneg & skew > cfg_pca$log_min_skewness & !names(X) %in% unlist(cfg_pca$log_exclude)
+  log_eligible_vars(X, min_skewness = cfg_pca$log_min_skewness, exclude = cfg_pca$log_exclude)
 }
 
 # Re-fit a block PCA under alternative choices and compare its axes with the
-# baseline. Axis similarity is |r| between loadings (the sign of an axis is
-# arbitrary). Axes can swap order when influential beers are removed, so each
-# baseline axis is matched to the most similar of the first `ncp` re-fitted
-# axes; the same-numbered |r| is kept as well.
+# baseline. Axis similarity is |phi|, Tucker's congruence coefficient between
+# loading vectors (the sign of an axis is arbitrary). Axes can swap order when
+# influential beers are removed, so each baseline axis is matched to the most
+# congruent of the first `ncp` re-fitted axes; the same-numbered |phi| is kept
+# as well. When beers become supplementary, missing cells are re-imputed with
+# the means of the active beers only (as in the MFA modules).
 sensitivity_scenarios <- function(inp, baseline, cfg_pca, influential) {
   ncp <- cfg_pca$ncp
   n_dims <- cfg_pca$sensitivity_dims
   X <- inp$X
   scenarios <- list(baseline = list(X = X, ind_sup = NULL))
+  X_raw_active <- inp$X_raw[, names(X), drop = FALSE]
+  reimpute <- function(sup) {
+    out <- mean_impute_active(X_raw_active, setdiff(seq_len(nrow(X_raw_active)), sup))
+    rownames(out) <- rownames(X)
+    out
+  }
 
   top1 <- order(baseline$ind$contrib[, 1], decreasing = TRUE)[1]
-  scenarios$top_dim1_beer_supplementary <- list(X = X, ind_sup = top1)
+  scenarios$top_dim1_beer_supplementary <- list(X = reimpute(top1), ind_sup = top1)
 
   infl_ids <- unique(influential$beer_id)
   if (length(infl_ids) > 1) {
-    scenarios$influential_beers_supplementary <- list(X = X, ind_sup = match(infl_ids, inp$id))
+    sup <- match(infl_ids, inp$id)
+    scenarios$influential_beers_supplementary <- list(X = reimpute(sup), ind_sup = sup)
   }
 
-  logv <- log_eligible(X, cfg_pca)
-  if (inp$block == "chemical" && any(logv)) {
-    L <- X
-    L[logv] <- lapply(X[logv], log1p)
+  log_res <- transform_then_impute(
+    X_raw_active,
+    method = "log1p",
+    log_min_skewness = cfg_pca$log_min_skewness,
+    log_exclude = cfg_pca$log_exclude
+  )
+  n_log_vars <- length(log_res$transformed_vars)
+  if (inp$block == "chemical" && n_log_vars > 0L) {
+    L <- log_res$data
+    rownames(L) <- rownames(X)
     scenarios$log1p_skewed_concentrations <- list(X = L, ind_sup = NULL)
   }
 
   dplyr::bind_rows(lapply(names(scenarios), function(nm) {
     s <- scenarios[[nm]]
     fit <- fit_pca(s$X, ncp, ind_sup = s$ind_sup)
-    r <- abs(stats::cor(baseline$var$coord, fit$var$coord))
+    r <- abs(tucker_congruence(baseline$var$coord, fit$var$coord))
     dplyr::bind_rows(lapply(seq_len(n_dims), function(d) {
       m <- which.max(r[d, ])
       data.frame(
@@ -260,11 +273,11 @@ sensitivity_scenarios <- function(inp, baseline, cfg_pca, influential) {
         scenario = nm,
         n_active_beers = nrow(s$X) - length(s$ind_sup),
         supplementary_beer_ids = if (is.null(s$ind_sup)) "" else paste(inp$id[s$ind_sup], collapse = ";"),
-        n_log_transformed_variables = if (startsWith(nm, "log1p")) sum(logv) else 0L,
+        n_log_transformed_variables = if (startsWith(nm, "log1p")) n_log_vars else 0L,
         baseline_dimension = d,
-        abs_r_same_dimension = r[d, d],
+        abs_phi_same_dimension = r[d, d],
         matched_dimension = m,
-        abs_r_matched = r[d, m],
+        abs_phi_matched = r[d, m],
         pct_variance_matched = fit$eig[m, 2],
         max_individual_contrib_pct_matched = max(fit$ind$contrib[, m]),
         max_individual_contrib_pct_any_top_dims = max(fit$ind$contrib[, seq_len(n_dims)])

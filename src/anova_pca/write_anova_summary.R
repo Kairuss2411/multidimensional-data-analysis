@@ -3,7 +3,10 @@
 # from the objects passed in; the theory section is method description only.
 
 write_anova_summary <- function(path, tests, sens, normality, excluded, desc, labels, cfg_a, method, ratio_sim) {
-  fmt <- function(x, digits = 2) formatC(x, digits = digits, format = "f", decimal.mark = ",")
+  fmt <- function(x, digits = 2) {
+    xr <- ifelse(is.na(x), NA_real_, sign(x) * floor(abs(x) * 10^digits + 0.5 + 1e-12) / 10^digits)
+    formatC(xr, digits = digits, format = "f", decimal.mark = ",")
+  }
   sup <- function(x) chartr("-0123456789", "\u207b\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079", x)
   fmt_p <- function(p) {
     vapply(p, function(x) {
@@ -32,10 +35,11 @@ write_anova_summary <- function(path, tests, sens, normality, excluded, desc, la
                        vl(tests$variable), tests$df1_anova, tests$df2_anova, fmt(tests$f_anova, 1), fmt_p(tests$p_anova_holm),
                        as.integer(tests$df1_welch), fmt(tests$df2_welch, 1), fmt(tests$f_welch, 1), fmt_p(tests$p_welch_holm),
                        tests$df1_anova, fmt(tests$h_kruskal, 1), fmt_p(tests$p_kruskal_holm))
-  effect_rows <- sprintf("| %s | %s | %s [%s; %s] | %s [%s; %s] | %s | %s |",
+  effect_rows <- sprintf("| %s | %s | %s [%s; %s] | %s [%s; %s] | [%s; %s] | %s | %s |",
                          vl(tests$variable), fmt(tests$eta2_anova), fmt(tests$omega2_anova), fmt(tests$omega2_anova_ci_low),
                          fmt(tests$omega2_anova_ci_high), fmt(tests$omega2_welch), fmt(tests$omega2_welch_ci_low),
-                         fmt(tests$omega2_welch_ci_high), fmt(tests$epsilon2_kruskal), fmt(tests$cohen_f_anova))
+                         fmt(tests$omega2_welch_ci_high), fmt(tests$omega2_welch_boot_ci_low),
+                         fmt(tests$omega2_welch_boot_ci_high), fmt(tests$epsilon2_kruskal), fmt(tests$cohen_f_anova))
   ends_rows <- vapply(tests$variable, function(v) {
     d <- desc[desc$variable == v, ]
     d <- d[order(d$mean), ]
@@ -54,7 +58,6 @@ write_anova_summary <- function(path, tests, sens, normality, excluded, desc, la
   sw_sig <- normality$variable[normality$shapiro_resid_p < alpha]
   sw_ok <- normality$variable[normality$shapiro_resid_p >= alpha]
   max_p_primary <- max(tests$p_primary_holm)
-  min_es <- min(tests$omega2_welch_ci_low)
   ord <- tests[order(-tests$omega2_welch), ]
   # Guards for the data-dependent sentences below.
   bottom2 <- function(v) { d <- desc[desc$variable == v, ]; d$style[order(d$mean)][1:2] }
@@ -110,10 +113,10 @@ write_anova_summary <- function(path, tests, sens, normality, excluded, desc, la
     "- ω² Welch = (k − 1)(F_W − 1) / [(k − 1)(F_W − 1) + N]: phiên bản dùng thống kê Welch.",
     "- ε² = H / (N − 1): phiên bản dựa trên hạng của Kruskal–Wallis.",
     "- Công cụ: η², ω² (kèm khoảng tin cậy 95%), Cohen's f và ε² được tính bằng package `effectsize` (Ben-Shachar và cộng sự, 2020). Khoảng tin cậy của ω² cổ điển dựa trên phân phối F không trung tâm, dựng quanh giá trị ω² đã hiệu chỉnh chệch.",
-    "- `effectsize` không có ω² Welch. Hàm `F_to_omega2()` thay N bằng bậc tự do mẫu số của Welch, nên kết quả không so được với ω² cổ điển. Vì vậy ω² Welch được tính trực tiếp theo công thức trên. Khoảng tin cậy của nó cũng dựa trên phân phối F không trung tâm (Steiger, 2004): tìm tham số không trung tâm λ sao cho F Welch quan sát nằm ở phân vị 97,5% và 2,5%, rồi đổi sang λ / (λ + N). Bậc tự do mẫu số của Welch không nguyên, nên khoảng này chỉ là xấp xỉ.",
+    "- `effectsize` không có ω² Welch. Hàm `F_to_omega2()` thay N bằng bậc tự do mẫu số của Welch, nên kết quả không so được với ω² cổ điển. Vì vậy ω² Welch được tính trực tiếp theo công thức trên. Khoảng tin cậy của nó được ước lượng bằng hai cách đối chiếu: (i) xấp xỉ phân phối F không trung tâm (Steiger, 2004: tìm λ sao cho F Welch nằm ở phân vị 97,5% và 2,5%, rồi đổi sang λ / (λ + N), mang tính xấp xỉ dưới phương sai không đồng nhất do bậc tự do mẫu số không nguyên và N chưa trọng số); và (ii) bootstrap phân tầng theo từng kiểu bia (2.000 lượt), **chỉ dùng để chẩn đoán**. Khi tái chọn mẫu có hoàn lại trong các nhóm 5–8 mẫu, phương sai nội nhóm sᵢ*² nhiều lúc gần 0; vì trọng số Welch là nᵢ/sᵢ*², F_W* bị thổi phồng và ω²* bị đẩy lên. Khoảng phân vị bootstrap vì thế bị chệch lên và **không có độ phủ 95% hợp lệ**; khoảng tin cậy được báo cáo là khoảng Steiger (i).",
     "- Hai khoảng tin cậy dùng hai quy ước khác nhau, nên chỉ so sánh khoảng tin cậy **trong cùng một loại** ω².",
     "- ω² và η² cổ điển là tỉ lệ phương sai do kiểu bia. ω² Welch thì không hẳn: Welch cho mỗi kiểu trọng số nᵢ/sᵢ², nên chỉ số này nghiêng về các kiểu đồng nhất bên trong.",
-    "- Ngưỡng tham khảo của Cohen cho η²/ω²: 0,01 (nhỏ), 0,06 (trung bình), 0,14 (lớn).",
+    "- Ngưỡng tham khảo của Cohen cho η²/ω²: 0,01 (nhỏ), 0,06 (trung bình), 0,14 (lớn). Ngưỡng này chỉ áp dụng cho η² và ω² cổ điển (tỉ lệ phương sai); ω² Welch không cùng thang (ví dụ có thể vượt η²), nên không đối chiếu trực tiếp với 0,14.",
     "",
     "### 3.1.6. PCA",
     "",
@@ -194,13 +197,17 @@ write_anova_summary <- function(path, tests, sens, normality, excluded, desc, la
     "",
     "## 3.4. Hiệu chỉnh Holm và kích thước hiệu ứng",
     "",
-    "| Chỉ tiêu | η² | ω² ANOVA [CI 95%] | ω² Welch [CI 95%] | ε² Kruskal–Wallis | Cohen's f |",
-    "| --- | --- | --- | --- | --- | --- |",
+    "| Chỉ tiêu | η² | ω² ANOVA [CI 95%] | ω² Welch [CI F không trung tâm] | Bootstrap phân tầng (chẩn đoán, chệch lên) | ε² Kruskal–Wallis | Cohen's f |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
     effect_rows,
     "",
     sprintf("- **Hiệu chỉnh Holm không làm thay đổi kết luận nào**: p chưa hiệu chỉnh nhỏ tới mức nhân với tối đa m = %d vẫn còn rất xa ngưỡng α.", nrow(tests)),
-    sprintf("- **Kiểu bia giải thích phần lớn biến thiên của cả 4 chỉ tiêu.** Cận dưới nhỏ nhất của khoảng tin cậy ω² Welch là %s, vẫn gấp %s lần ngưỡng 'lớn' 0,14 của Cohen. Xếp theo ω² Welch: %s.",
-            fmt(min_es), fmt(min_es / 0.14, 1), paste(sprintf("%s (%s)", vl(ord$variable), fmt(ord$omega2_welch)), collapse = " > ")),
+    sprintf("- **Kiểu bia giải thích phần lớn biến thiên của cả 4 chỉ tiêu.** Cận dưới nhỏ nhất của khoảng tin cậy 95%% của ω² cổ điển (tỉ lệ phương sai) là %s, vẫn gấp %s lần ngưỡng 'lớn' 0,14 của Cohen. Xếp theo ω² Welch (chỉ số có trọng số nᵢ/sᵢ², không đối chiếu với ngưỡng Cohen): %s.",
+            fmt(min(tests$omega2_anova_ci_low)), fmt(min(tests$omega2_anova_ci_low) / 0.14, 1), paste(sprintf("%s (%s)", vl(ord$variable), fmt(ord$omega2_welch)), collapse = " > ")),
+    sprintf("- **Bootstrap phân tầng chỉ để chẩn đoán:** tỉ lệ lượt bootstrap lớn hơn ước lượng điểm ω² Welch là %s (đúng ra phải quanh 50%%), trung vị bootstrap %s so với ước lượng điểm %s; số lượt suy biến (có sᵢ*² = 0) lần lượt %s trên 2.000. Khoảng phân vị bootstrap vì vậy chệch lên và không được dùng làm khoảng tin cậy.",
+            paste(sprintf("%s %s%%", vl(tests$variable), fmt(100 * tests$omega2_welch_boot_share_above_point, 1)), collapse = "; "),
+            paste(fmt(tests$omega2_welch_boot_median), collapse = "/"), paste(fmt(tests$omega2_welch), collapse = "/"),
+            paste(tests$omega2_welch_boot_n_degenerate, collapse = "/")),
     sprintf("- %s Khoảng tin cậy 95%% của ω² Welch chồng nhau ở các cặp %s%s. Hai khoảng tin cậy riêng rẽ, tính trên cùng các chai, không thay được một kiểm định so sánh chính thức, nên nhóm **không kết luận** chỉ tiêu nào gắn với kiểu bia chặt hơn.",
             if (chem_higher) "Ước lượng điểm của hai chỉ tiêu hóa học cao hơn hai chỉ tiêu cảm quan." else "Ước lượng điểm của các chỉ tiêu hóa học và cảm quan xen kẽ nhau.",
             if (any(pair_grid$overlap)) pair_txt(pair_grid[pair_grid$overlap, ]) else "(không có)",

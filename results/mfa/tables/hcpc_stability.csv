@@ -1,0 +1,8 @@
+"scenario","description","n_beers","ncp","cum_inertia_pct","n_clusters","mean_silhouette","ari_vs_baseline","ari_sd","ari_q25","ari_q75","ari_vs_22_styles"
+"baseline_n250_ncp5","Baseline HCPC (n = 250, 5 MFA dims)",250,5,39.9738715668342,9,0.242344895931782,1,,,,0.159522672778088
+"omit_top6_n244_ncp5","Exclude 6 Dim2 extreme beers (re-fit MFA + HCPC)",244,5,36.9789048323479,7,0.247479213611676,0.434474057778553,,,,0.155402608104059
+"ncp_8","HCPC on first 8 MFA dims (n = 250)",250,8,50.1792351147132,6,0.213248974180462,0.505808631803221,,,,0.118748425845337
+"ncp_10","HCPC on first 10 MFA dims (n = 250)",250,10,54.3932100328766,6,0.190740405213962,0.510690176073607,,,,0.117284597949202
+"subsample_80pct_200x","Subsampling, clustering step only: 80% of beers, 200 draws, baseline 5D MFA space (axes from all 250 beers), automatic K",200,5,39.9738715668342,5,0.264570038709681,0.480098473463172,0.13908571929832,0.429630136229583,0.535846925136236,
+"subsample_80pct_200x_fixed_k9","Subsampling, clustering step only: baseline 5D MFA space, K fixed at 9",200,5,39.9738715668342,9,0.253876631960924,0.636945365509114,0.106649316403565,0.562156881948909,0.697802352025674,
+"subsample_80pct_200x_refit_mfa_k9","Subsampling with MFA re-imputed and re-fitted on each subsample (5D), K fixed at 9; inertia = median over draws",200,5,40.9090872138095,9,0.254098995990235,0.6265730224424,0.107706929831284,0.542445801479294,0.700690555750557,
